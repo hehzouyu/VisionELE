@@ -585,3 +585,30 @@ S3 配方（2304 张、60 epoch、batch 48）把 yolov8n 换成 yolov8s（`resul
 - `Demos/results/benchmarks/roi_probe.json`
 - `Demos/insulator_guardian/scripts/roi_upscale_probe.py`（三分支裁法对比，批量推理，1 分钟左右跑完）
 - `Demos/insulator_guardian/scripts/make_two_stage_data.py`（保留作为标注事实的证据）
+
+## 2026-11-02 23:50 今日收尾（明天从这里继续）
+
+### 状态
+- 本地提交：`5476047`（两级检测证伪 + WORKLOG）、`7b7a3ca`（23:15 阶段收尾）、`5bdcaa3`（已推送，远端 main = 5bdcaa3）
+- **本地领先远端 2 个提交**，`git push` 因 `Recv failure: Connection was reset`（github.com:443 不通）失败，明天先重试
+- 工作区干净；`pytest` 82 passed / 5 skipped
+
+### 明天第一件事：补推送
+```powershell
+cd E:\创新创业
+git push origin main            # 若仍失败，隔几分钟重试，或先 git log 确认本地状态
+git ls-remote origin refs/heads/main   # 期望与 git rev-parse HEAD 一致
+```
+
+### 然后按这个顺序做
+| # | 任务 | 时长 | 起点 |
+| ---: | --- | --- | --- |
+| 1 | 多 seed 补齐（960 两档、S3+RFA 各 +2 seed） | 3–4 h | `.tmp_run/run_matrix_960.py` 照着改成 seed 循环；每个 run 约 35 / 52 分钟 |
+| 2 | 检测端误检抑制（难负样本 + 跨帧轨迹一致性） | 3 h+ | 证据在 `results/noise/`，方向见 23:15 节的第 4 条 |
+
+### 多 seed 的预期产出
+- 现在的结论里，标注「单 seed」的格子有：`S1@960`、`S3@960`、`S3+RFA`。
+- 补完可以给出三档的 seed 均值 ± 极差，报告 §4.5 表 8 与 §5 结论 (2) 再改一次口径。
+
+### 不再做的事
+- 两级检测（裁图/ROI）：已用 699 个 GT 框证伪，见上一节；除非换成有整串标注的数据集，否则不碰。
