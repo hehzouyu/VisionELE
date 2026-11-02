@@ -554,3 +554,34 @@ S3 配方（2304 张、60 epoch、batch 48）把 yolov8n 换成 yolov8s（`resul
 - 沙箱下 DataLoader 只能 `workers=0`；并行训练更慢，串行 + 大 batch（96）才是吞吐上限。
 - 跑 ultralytics 要设 `YOLO_CONFIG_DIR=E:\创新创业\Demos\.tmp_ultra`，画图要设 `MPLCONFIGDIR`。
 - 报告编译：`xelatex` 跑两遍，`TEXMFVAR/TEXMFCACHE/TMP` 指到 `report2Stu\.tmp`。
+
+## 2026-11-02 23:40 #2 两级检测：先否决了方案，再用数据确认
+
+### 先撞上的标注事实
+- 写 `scripts/make_two_stage_data.py` 统计后立刻发现：FBID 的缺陷图**没有「整串」框**。
+  train 里 class 2（insulator）只出现在 578 张正常图上（823 个框），缺陷图只标了缺陷区域。
+- 也就是说「先检整串 → 裁出来再分类」这条常规两级路线，在现有标注上根本拿不到带缺陷的裁图
+  （`crops_without_defect = 823 / 823`）。要么换有整串标注的数据集，要么改用缺陷框做上下文裁图。
+
+### 于是改测更根本的问题：裁图/放大到底有没有用
+脚本 `scripts/roi_upscale_probe.py`（批量推理，699 个 GT 缺陷框，S3 权重 `real_degmix_b64_s1`，imgsz 640）：
+
+| 输入形式 | flashover 召回@0.25 | broken 召回@0.25 | 平均置信度（f / b） |
+| --- | ---: | ---: | --- |
+| 整图（基线） | **0.339** | **0.844** | 0.233 / 0.606 |
+| 紧裁 + 放大 2×（典型两级做法） | 0.000 | 0.000 | 0.000 / 0.000 |
+| 松裁 3× 框宽 | 0.002 | 0.042 | 0.001 / 0.021 |
+| 很松裁 5× 框宽 | 0.221 | 0.583 | 0.144 / 0.382 |
+
+### 结论
+1. **两级检测在本检测器上不成立**：裁掉上下文后，同类置信度中位数直接掉到 0，连松裁 5 倍框宽
+   （基本保留了整串）都恢复不到整图水平——模型依赖的是「整幅图里的绝对尺度与上下文」，
+   不是「局部像素够不够」。这与 imgsz 960 无收益、切片只在跨域整串上有用的结论是同一件事。
+2. 裁图还会改变预测框的形状（大串被切成小框、相邻缺陷被合并），按 IoU≥0.5 的逐框召回进一步失真。
+3. 因此 #2 不做两级检测；如果以后要试，前提是换一个有整串标注的数据集，并且第二级用
+   「整串级 ROI + 与训练一致的尺度先验」而不是紧裁。
+
+### 产物
+- `Demos/results/benchmarks/roi_probe.json`
+- `Demos/insulator_guardian/scripts/roi_upscale_probe.py`（三分支裁法对比，批量推理，1 分钟左右跑完）
+- `Demos/insulator_guardian/scripts/make_two_stage_data.py`（保留作为标注事实的证据）

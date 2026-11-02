@@ -1,0 +1,80 @@
+{
+  "weights": "E:\\创新创业\\Demos\\results\\runs\\real_degmix_b64_s1\\weights\\best.pt",
+  "split": "test",
+  "imgsz": 640,
+  "n_gt": 699,
+  "baseline_full": {
+    "flashover": {
+      "n": 507,
+      "mean_conf": 0.233,
+      "median_conf": 0.0,
+      "recall@0.1": 0.4024,
+      "recall@0.25": 0.3393,
+      "recall@0.5": 0.2525
+    },
+    "broken": {
+      "n": 192,
+      "mean_conf": 0.606,
+      "median_conf": 0.71,
+      "recall@0.1": 0.8698,
+      "recall@0.25": 0.8438,
+      "recall@0.5": 0.776
+    }
+  },
+  "crops": {
+    "紧裁+2x (margin=0.5, scale=2.0)": {
+      "flashover": {
+        "n": 507,
+        "mean_conf": 0.0,
+        "median_conf": 0.0,
+        "recall@0.1": 0.0,
+        "recall@0.25": 0.0,
+        "recall@0.5": 0.0
+      },
+      "broken": {
+        "n": 192,
+        "mean_conf": 0.0,
+        "median_conf": 0.0,
+        "recall@0.1": 0.0,
+        "recall@0.25": 0.0,
+        "recall@0.5": 0.0
+      }
+    },
+    "松裁3x (margin=1.0, scale=1.0)": {
+      "flashover": {
+        "n": 507,
+        "mean_conf": 0.001,
+        "median_conf": 0.0,
+        "recall@0.1": 0.0039,
+        "recall@0.25": 0.002,
+        "recall@0.5": 0.002
+      },
+      "broken": {
+        "n": 192,
+        "mean_conf": 0.021,
+        "median_conf": 0.0,
+        "recall@0.1": 0.0573,
+        "recall@0.25": 0.0417,
+        "recall@0.5": 0.0156
+      }
+    },
+    "很松裁5x (margin=2.0, scale=1.0)": {
+      "flashover": {
+        "n": 507,
+        "mean_conf": 0.144,
+        "median_conf": 0.0,
+        "recall@0.1": 0.2939,
+        "recall@0.25": 0.2209,
+        "recall@0.5": 0.146
+      },
+      "broken": {
+        "n": 192,
+        "mean_conf": 0.382,
+        "median_conf": 0.449,
+        "recall@0.1": 0.625,
+        "recall@0.25": 0.5833,
+        "recall@0.5": 0.474
+      }
+    }
+  }
+}
