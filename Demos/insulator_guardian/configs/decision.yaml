@@ -49,3 +49,13 @@ scheduler:
   view_angles: 24          # 环绕缺陷点采样的机位方向数
   dedupe_radius: 1.0       # m，已有待执行任务在此半径内则不再重复生成
   max_queue: 64
+  confirm_frames: 1        # K 帧确认阈值（1=关闭确认保持基线兼容；抗误检推荐 2~3）
+  confirm_window: 12       # 滑动时间窗帧数（0=不限窗口；>0 时仅统计最近 W 帧内的命中）
+  use_belief: false        # 视锥 Log-Odds 贝叶斯信念过滤与幽灵复检主动核销开关
+  belief_hit: 1.2          # 命中一帧缺陷时的对数几率增量 (+l_hit)
+  belief_miss: 0.45        # 点位处于无遮挡相机视锥内却未检出时的负观测衰减 (-l_miss)
+  belief_spawn: 2.0        # 生成复检任务所需的最小对数几率阈值
+  belief_cancel: -0.5      # 接近复检途中若视锥负观测使信念跌破此值，主动核销幽灵任务
+  belief_max: 3.5          # 对数几率饱和上限（OctoMap 截断，防止突发误检不可逆）
+  quarantine_frames: 150   # 幽灵任务被负观测核销后的同位置冷却帧数，防止反光簇反复建单
+  max_consecutive_defects: 0  # 防饥饿配额（0=严格缺陷优先；>0 时连续完成 M 个复检后穿插 1 个常规巡检）

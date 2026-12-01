@@ -26,7 +26,7 @@ from ..decision.scheduler import InspectionScheduler, SchedulerConfig
 from ..utils.config import cfg_get, resolve_path
 from ..utils.io import append_jsonl, date_tag, ensure_dir, iso_now, new_id, percentile, save_json
 from ..utils.logger import get_logger
-from .coords import CameraModel, fill_world_xy
+from .coords import CameraModel, fill_world_xy, ground_to_pixel
 from .schema import Detection, DetectionEvent, TaskPoint, VelocityCommand
 
 
@@ -93,6 +93,9 @@ def _wrap(angle: float) -> float:
     return (angle + math.pi) % (2.0 * math.pi) - math.pi
 
 
+_DEFAULT_LEDGER: Any = object()
+
+
 class InspectionPipeline:
     """把视觉事件与决策导航缝在一起的最小可运行闭环。"""
 
@@ -146,7 +149,7 @@ class InspectionPipeline:
         detector: Callable[[Frame], list[Detection]] | None = None,
         start_pose: Sequence[float] = (0.0, 0.0, 0.0),
         inspect_points: Iterable[Sequence[float]] | None = None,
-        ledger_path: str | Path | None = None,
+        ledger_path: str | Path | None = _DEFAULT_LEDGER,
         logger=None,
     ) -> "InspectionPipeline":
         map_cfg = decision_cfg.get("map", {}) or {}
@@ -158,10 +161,10 @@ class InspectionPipeline:
             planner_cfg=PlannerConfig.from_dict(decision_cfg.get("planner")),
         )
         scheduler = InspectionScheduler(SchedulerConfig.from_dict(decision_cfg.get("scheduler")), gridmap)
-        # 复检机位必须按「机器人可达」判定，所以用膨胀后的地图
-        scheduler.set_map(gridmap.inflate(robot_radius))
+        # 复检机位与全局规划器共用同一张膨胀地图（robot_radius + safety_margin），避免机位落入规划禁区
+        scheduler.set_map(planner.planning_map)
 
-        if ledger_path is None:
+        if ledger_path is _DEFAULT_LEDGER:
             results_root = resolve_path(cfg_get(pipeline_cfg, "paths.results_root", "../results"))
             ledger_path = ensure_dir(results_root / "logs") / f"defect_ledger_{date_tag()}.jsonl"
 
@@ -195,12 +198,32 @@ class InspectionPipeline:
             return []
         return list(self.detector(frame))
 
+    def _point_in_fov(self, pose: Sequence[float], x: float, y: float) -> bool:
+        """判断地面点 ``(x, y)`` 是否落在当前相机几何视锥内（留 8px 边缘余量防边界抖动）。"""
+        max_r = float(getattr(self.detector, "max_range_m", 6.0))
+        dx, dy = float(x) - float(pose[0]), float(y) - float(pose[1])
+        dist = math.hypot(dx, dy)
+        if dist > max_r or dist < 1e-6:
+            return False
+        u, v, visible = ground_to_pixel(self.camera, pose, x, y)
+        if not visible:
+            return False
+        margin = 8.0
+        return (margin <= u < self.camera.width - margin) and (
+            margin <= v < self.camera.height - margin
+        )
+
     def process(self, frame: Frame) -> tuple[DetectionEvent, list[TaskPoint]]:
         detections = self.detect(frame)
         event = DetectionEvent(frame_id=frame.frame_id, timestamp=frame.timestamp, detections=detections)
         if detections:
             fill_world_xy(event, self.camera, frame.pose)
-        created = self.scheduler.submit(event, current_pose=frame.pose)
+        created = self.scheduler.submit(
+            event,
+            current_pose=frame.pose,
+            is_in_fov=lambda x, y: self._point_in_fov(frame.pose, x, y),
+        )
+        cancelled = self.scheduler.pop_cancelled()
         if detections:
             self.events.append(event)
             self._ledger({
@@ -210,6 +233,8 @@ class InspectionPipeline:
             })
             for task in created:
                 self._ledger({"type": "task_created", "event_id": event.event_id, "task": task.to_dict()})
+        for ctask in cancelled:
+            self._ledger({"type": "task_cancelled", "frame_id": frame.frame_id, "task": ctask.to_dict()})
         return event, created
 
     def tick(self, frame: Frame | None = None) -> StepRecord:
@@ -232,13 +257,17 @@ class InspectionPipeline:
 
         completed: TaskPoint | None = None
         if task is not None:
-            dist = math.hypot(task.x - self.robot.x, task.y - self.robot.y)
-            if self.planner.arrived or dist <= self.goal_tolerance:
-                completed = task
-                self.scheduler.complete(task)
-                self.completed.append(task)
+            if task not in self.scheduler.pending():
+                # 当前目标任务已被负观测主动核销，立即清空规划器目标切换下一任务
                 self.planner.clear_goal()
-                self._ledger({"type": "task_completed", "task": task.to_dict()})
+            else:
+                dist = math.hypot(task.x - self.robot.x, task.y - self.robot.y)
+                if self.planner.arrived or dist <= self.goal_tolerance:
+                    completed = task
+                    self.scheduler.complete(task)
+                    self.completed.append(task)
+                    self.planner.clear_goal()
+                    self._ledger({"type": "task_completed", "task": task.to_dict()})
 
         record = StepRecord(
             step=self.step_index,

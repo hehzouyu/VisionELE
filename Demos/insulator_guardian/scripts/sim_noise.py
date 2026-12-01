@@ -27,7 +27,7 @@ if str(PROJECT_ROOT) not in sys.path:
 from src.integration.pipeline import InspectionPipeline
 from src.integration.scene import build_inspection_field
 from src.integration.schema import Detection, DEFECT_CLASS_IDS
-from src.integration.coords import CameraModel
+from src.integration.coords import CameraModel, pixel_to_ground
 from src.integration.sim_detector import SimulatedDetector
 from src.utils.config import cfg_get, load_config, resolve_path
 from src.utils.io import date_tag, ensure_dir, save_json
@@ -38,15 +38,38 @@ CONF_JITTER = 0.05
 
 
 class NoisyDetector:
-    """包一层检测噪声：按类别丢弃检测（漏检），并以 p_fp 注入假缺陷（误检）。"""
+    """包一层检测噪声：按类别丢弃检测（漏检），并以 p_fp 注入假缺陷（误检）。
 
-    def __init__(self, base, gridmap, p_miss: float, p_fp: float, seed: int = 0):
+    支持两种误检模式：
+    - ``iid``（默认，保持 2026-11-02 历史口径）：每帧以 ``p_fp`` 概率在全图随机可通行点注入单帧误检；
+    - ``burst``（视锥反光驻留误检压力测试）：相机画面内随机像素投射到前方可见地面产生假热点，
+      并在同一世界坐标处连续驻留 ``burst_len`` 帧（模拟反光金属件/阴影连续数帧产生同位置假框，
+      直接击穿仅靠滑动窗口 K 帧的过滤器，考验视锥 Log-Odds 负观测主动核销能力）。
+    """
+
+    def __init__(
+        self,
+        base,
+        gridmap,
+        p_miss: float,
+        p_fp: float,
+        seed: int = 0,
+        fp_mode: str = "iid",
+        burst_len: int = 3,
+        camera: CameraModel | None = None,
+    ):
         self.base = base
         self.gridmap = gridmap
+        self.camera = camera or getattr(base, "camera", None) or CameraModel()
+        self.max_range_m = float(getattr(base, "max_range_m", 6.0))
         self.p_miss = float(p_miss)
         self.p_fp = float(p_fp)
+        self.fp_mode = str(fp_mode)
+        self.burst_len = max(1, int(burst_len))
         self.rng = random.Random(seed)
-        self.stats = {"calls": 0, "dropped": 0, "injected": 0}
+        self._burst_xy: tuple[float, float] | None = None
+        self._burst_left: int = 0
+        self.stats = {"calls": 0, "dropped": 0, "injected": 0, "bursts": 0}
 
     def _random_free_point(self) -> tuple[float, float]:
         gm = self.gridmap
@@ -56,6 +79,22 @@ class NoisyDetector:
             if gm.is_free_world(x, y):
                 return x, y
         return gm.size_m[0] / 2.0, gm.size_m[1] / 2.0
+
+    def _random_fov_free_point(self, pose) -> tuple[float, float]:
+        """在当前相机可见地面带内采样一个真实可通行的反光误检点。"""
+        gm = self.gridmap
+        cam = self.camera
+        for _ in range(48):
+            u = self.rng.uniform(40.0, cam.width - 40.0)
+            v = self.rng.uniform(cam.cy + 20.0, cam.height - 30.0)
+            pt = pixel_to_ground(cam, pose, u, v)
+            if pt is None:
+                continue
+            dist = math.hypot(pt[0] - float(pose[0]), pt[1] - float(pose[1]))
+            if dist <= self.max_range_m and gm.is_free_world(pt[0], pt[1]):
+                if gm.line_clear_world((float(pose[0]), float(pose[1])), pt, step=gm.resolution):
+                    return pt
+        return self._random_free_point()
 
     def __call__(self, frame):
         dets = list(self.base(frame))
@@ -68,7 +107,32 @@ class NoisyDetector:
                 self.stats["dropped"] += 1
                 continue
             kept.append(det)
-        if self.p_fp > 0 and self.rng.random() < self.p_fp:
+
+        if self.fp_mode == "burst":
+            if self._burst_left > 0 and self._burst_xy is not None:
+                jx = self._burst_xy[0] + self.rng.uniform(-0.06, 0.06)
+                jy = self._burst_xy[1] + self.rng.uniform(-0.06, 0.06)
+                kept.append(Detection(
+                    class_id=2,
+                    confidence=self.rng.uniform(0.55, 0.90),
+                    bbox=(320.0, 240.0, 380.0, 300.0),
+                    world_xy=(jx, jy),
+                ))
+                self._burst_left -= 1
+                self.stats["injected"] += 1
+            elif self.p_fp > 0 and self.rng.random() < (self.p_fp / float(self.burst_len)):
+                # 按 p_fp / burst_len 触发簇，使总注入假框期望数与 iid 模式完全相等
+                self._burst_xy = self._random_fov_free_point(frame.pose)
+                self._burst_left = self.burst_len - 1
+                self.stats["bursts"] += 1
+                kept.append(Detection(
+                    class_id=2,
+                    confidence=self.rng.uniform(0.55, 0.90),
+                    bbox=(320.0, 240.0, 380.0, 300.0),
+                    world_xy=self._burst_xy,
+                ))
+                self.stats["injected"] += 1
+        elif self.p_fp > 0 and self.rng.random() < self.p_fp:
             x, y = self._random_free_point()
             kept.append(Detection(
                 class_id=2,
@@ -95,23 +159,49 @@ def collect(scene, pipe) -> dict[str, Any]:
             length += math.hypot(x - poses[i - 1][0], y - poses[i - 1][1])
     completed = pipe.completed
     created = sum(len(rec.created_tasks) for rec in pipe.records)
+    visited = list(getattr(pipe.scheduler, "_visited", []))
+    dedupe_r = float(pipe.scheduler.cfg.dedupe_radius)
+    true_defects_found = sum(
+        1
+        for m in scene.defect_marks
+        if any(math.hypot(m.x - vx, m.y - vy) <= dedupe_r for vx, vy in visited)
+    )
+    cancelled = int(pipe.scheduler.stats.get("tasks_cancelled", 0))
+    expired = int(pipe.scheduler.stats.get("candidates_expired", 0))
     return {
         "steps": len(pipe.records),
+        "converged": len(pipe.records) < pipe.max_steps and pipe.scheduler.queue_size == 0,
         "tasks_completed": len(completed),
         "inspection_completed": sum(t.reason == "inspection" for t in completed),
         "defect_completed": sum(t.reason == "defect_revisit" for t in completed),
+        "true_defects_found": true_defects_found,
         "tasks_created": created,
+        "tasks_cancelled": cancelled,
+        "candidates_expired": expired,
         # 场景真值缺陷是 3 个，多出来的都是误检造成的重复/幽灵任务
-        "spurious_tasks": max(0, created - 3),
+        "spurious_tasks": max(0, created - true_defects_found),
         "collisions": collisions,
         "trajectory_length_m": round(length, 2),
         "min_clearance_m": round(min_clear, 3) if poses else float("nan"),
     }
 
 
-def run_case(decision_cfg, pipeline_cfg, p_miss: float, p_fp: float, seed: int,
-             max_steps: int, ledger: Path, confirm_frames: int = 1,
-             conf_threshold: float | None = None) -> dict[str, Any]:
+def run_case(
+    decision_cfg,
+    pipeline_cfg,
+    p_miss: float,
+    p_fp: float,
+    seed: int,
+    max_steps: int,
+    ledger: Path | None,
+    confirm_frames: int = 1,
+    conf_threshold: float | None = None,
+    confirm_window: int = 0,
+    use_belief: bool = False,
+    max_consecutive_defects: int = 0,
+    fp_mode: str = "iid",
+    burst_len: int = 3,
+) -> dict[str, Any]:
     scene = build_inspection_field()
     camera = CameraModel.from_dict(pipeline_cfg.get("camera"))
     base = SimulatedDetector(
@@ -120,7 +210,9 @@ def run_case(decision_cfg, pipeline_cfg, p_miss: float, p_fp: float, seed: int,
         conf_jitter=CONF_JITTER,
         seed=seed,
     )
-    det = NoisyDetector(base, scene.gridmap, p_miss, p_fp, seed=seed)
+    det = NoisyDetector(
+        base, scene.gridmap, p_miss, p_fp, seed=seed, fp_mode=fp_mode, burst_len=burst_len
+    )
     pipe = InspectionPipeline.build(
         decision_cfg, pipeline_cfg, scene.gridmap, det,
         start_pose=scene.start_pose,
@@ -128,28 +220,237 @@ def run_case(decision_cfg, pipeline_cfg, p_miss: float, p_fp: float, seed: int,
         ledger_path=ledger,
     )
     pipe.scheduler.cfg.confirm_frames = int(confirm_frames)
+    pipe.scheduler.cfg.confirm_window = int(confirm_window)
+    pipe.scheduler.cfg.use_belief = bool(use_belief)
+    pipe.scheduler.cfg.max_consecutive_defects = int(max_consecutive_defects)
     if conf_threshold is not None:
         pipe.scheduler.cfg.defect_confidence = float(conf_threshold)
     pipe.run(max_steps=max_steps)
     out = collect(scene, pipe)
-    out.update({"p_miss": p_miss, "p_fp": p_fp, "confirm_frames": int(confirm_frames),
-                "conf_threshold": float(pipe.scheduler.cfg.defect_confidence),
-                "detector_stats": det.stats})
+    out.update({
+        "seed": int(seed),
+        "fp_mode": fp_mode,
+        "p_miss": p_miss,
+        "p_fp": p_fp,
+        "confirm_frames": int(confirm_frames),
+        "confirm_window": int(confirm_window),
+        "use_belief": bool(use_belief),
+        "max_consecutive_defects": int(max_consecutive_defects),
+        "conf_threshold": float(pipe.scheduler.cfg.defect_confidence),
+        "detector_stats": det.stats,
+    })
     return out
+
+
+def _run_ablation(
+    decision_cfg: dict,
+    pipeline_cfg: dict,
+    root: Path,
+    tag: str,
+    seeds: list[int],
+    max_steps: int,
+    burst_len: int,
+) -> int:
+    """跑四档消融 × 多随机种子（i.i.d. 误检 + 连续驻留簇状误检）并输出 JSON / MD / 对比图。"""
+    import statistics
+
+    strategies = [
+        dict(label="S0 旧基线 (K=1)", k=1, win=0, belief=False, quota=0),
+        dict(label="S1 无界确认 (K=2, W=∞)", k=2, win=0, belief=False, quota=0),
+        dict(label="S2 无界确认 (K=3, W=∞)", k=3, win=0, belief=False, quota=0),
+        dict(label="S3 滑动窗确认 (K=3, W=10)", k=3, win=10, belief=False, quota=0),
+        dict(label="S4 滑动窗+LogOdds消警+防饥饿 (K=3,W=10,Belief,Q=2)", k=3, win=10, belief=True, quota=2),
+    ]
+    scenarios = [
+        dict(sname="无噪声基线 (0/0)", mode="iid", p_miss=0.00, p_fp=0.00),
+        dict(sname="实测噪声 i.i.d. (15%漏/15%误)", mode="iid", p_miss=0.15, p_fp=0.15),
+        dict(sname="高压噪声 i.i.d. (30%漏/30%误)", mode="iid", p_miss=0.30, p_fp=0.30),
+        dict(sname=f"驻留簇状误检 ({burst_len}连帧, 15%漏/15%误)", mode="burst", p_miss=0.15, p_fp=0.15),
+        dict(sname=f"高压驻留误检 ({burst_len}连帧, 30%漏/30%误)", mode="burst", p_miss=0.30, p_fp=0.30),
+    ]
+
+    raw_runs: list[dict[str, Any]] = []
+    agg_rows: list[dict[str, Any]] = []
+
+    for sc in scenarios:
+        for st in strategies:
+            if sc["p_fp"] == 0.0 and st["label"].startswith(("S1", "S2", "S3")):
+                continue
+            per_seed = []
+            for sd in seeds:
+                res = run_case(
+                    decision_cfg,
+                    pipeline_cfg,
+                    sc["p_miss"],
+                    sc["p_fp"],
+                    sd,
+                    max_steps,
+                    ledger=None,
+                    confirm_frames=st["k"],
+                    confirm_window=st["win"],
+                    use_belief=st["belief"],
+                    max_consecutive_defects=st["quota"],
+                    fp_mode=sc["mode"],
+                    burst_len=burst_len,
+                )
+                res["strategy"] = st["label"]
+                res["scenario"] = sc["sname"]
+                raw_runs.append(res)
+                per_seed.append(res)
+
+            n = len(per_seed)
+            steps_list = [r["steps"] for r in per_seed]
+            agg = {
+                "scenario": sc["sname"],
+                "fp_mode": sc["mode"],
+                "p_miss": sc["p_miss"],
+                "p_fp": sc["p_fp"],
+                "strategy": st["label"],
+                "n_seeds": n,
+                "converge_rate": round(sum(1 for r in per_seed if r["converged"]) / n, 3),
+                "steps_mean": round(statistics.mean(steps_list), 1),
+                "steps_std": round(statistics.stdev(steps_list), 1) if n > 1 else 0.0,
+                "insp_done_mean": round(statistics.mean(r["inspection_completed"] for r in per_seed), 2),
+                "true_def_mean": round(statistics.mean(r["true_defects_found"] for r in per_seed), 2),
+                "spurious_mean": round(statistics.mean(r["spurious_tasks"] for r in per_seed), 2),
+                "cancelled_mean": round(statistics.mean(r["tasks_cancelled"] for r in per_seed), 2),
+                "collisions_sum": sum(r["collisions"] for r in per_seed),
+                "traj_mean": round(statistics.mean(r["trajectory_length_m"] for r in per_seed), 2),
+            }
+            agg_rows.append(agg)
+            print(
+                f"[ablation] {sc['sname']} | {st['label']} -> "
+                f"conv={agg['converge_rate']*100:.0f}% steps={agg['steps_mean']}±{agg['steps_std']} "
+                f"insp={agg['insp_done_mean']}/4 true_def={agg['true_def_mean']}/3 "
+                f"ghost={agg['spurious_mean']} cancel={agg['cancelled_mean']} col={agg['collisions_sum']}"
+            )
+
+    json_path = root / f"noise_ablation_{tag}.json"
+    save_json({"seeds": seeds, "max_steps": max_steps, "burst_len": burst_len,
+               "summary": agg_rows, "runs": raw_runs}, json_path)
+
+    md = [
+        f"# 巡检闭环抗误检消融实验（{len(seeds)} seeds 均值，上限 {max_steps} 步）",
+        "",
+        f"- 随机种子：`{seeds}`；场景真值：常规巡检点 `4` 个 + 真值缺陷点 `3` 个（共 `7` 个目标任务）",
+        "- 策略阶梯：",
+        "  - **S0 旧基线 (`K=1`)**：单帧即建单；",
+        "  - **S1/S2 无界确认 (`K=2/3, W=∞`)**：2026-11-02 旧实现，候选点跨全周期永久累加；",
+        "  - **S3 滑动窗确认 (`K=3, W=10`)**：仅保留最近 10 帧（1.0 s）命中，消除跨时段生日悖论误累加；",
+        "  - **S4 完整闭环抗噪 (`K=3, W=10 + 视锥 Log-Odds 负观测核销 + Q=2 防饥饿`)**：接近复检点途中若无遮挡视锥持续未见缺陷则主动销单，并保证常规巡检不被饿死。",
+        "",
+        "| 工况 | 策略 | 收敛率 | 步数 (mean±std) | 常规巡检 (/4) | 真缺陷复检 (/3) | 幽灵建单 | 主动销单 | 总碰撞 | 轨迹 (m) |",
+        "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+    ]
+    for a in agg_rows:
+        md.append(
+            f"| {a['scenario']} | {a['strategy']} | {a['converge_rate']*100:.0f}% | "
+            f"{a['steps_mean']:.1f}±{a['steps_std']:.1f} | {a['insp_done_mean']:.2f} | "
+            f"{a['true_def_mean']:.2f} | {a['spurious_mean']:.2f} | {a['cancelled_mean']:.2f} | "
+            f"{a['collisions_sum']} | {a['traj_mean']:.2f} |"
+        )
+    md_path = root / f"noise_ablation_{tag}.md"
+    md_path.write_text("\n".join(md) + "\n", encoding="utf-8")
+
+    # 绘制对比柱状图
+    try:
+        if str(PROJECT_ROOT / "scripts") not in sys.path:
+            sys.path.insert(0, str(PROJECT_ROOT / "scripts"))
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+        import numpy as np
+        import plot_utils
+
+        cjk = plot_utils.setup_cjk_font()
+        tr = plot_utils.make_tr(cjk)
+        plots_dir = ensure_dir(root.parent / "plots")
+        fig_path = plots_dir / f"noise_ablation_{tag}.png"
+
+        focus_scenarios = [
+            "实测噪声 i.i.d. (15%漏/15%误)",
+            "高压噪声 i.i.d. (30%漏/30%误)",
+            f"驻留簇状误检 ({burst_len}连帧, 15%漏/15%误)",
+            f"高压驻留误检 ({burst_len}连帧, 30%漏/30%误)",
+        ]
+        short_sc = [
+            tr("i.i.d. 15%", "i.i.d. 15%"),
+            tr("i.i.d. 30%", "i.i.d. 30%"),
+            tr("簇状驻留 15%", "Burst 15%"),
+            tr("簇状驻留 30%", "Burst 30%"),
+        ]
+        strat_keys = [
+            ("S2 无界确认 (K=3, W=∞)", tr("旧版 K=3 (无界)", "Old K=3 (Unbounded)"), "#ef4444"),
+            ("S3 滑动窗确认 (K=3, W=10)", tr("滑动窗 K=3,W=10", "Sliding K=3,W=10"), "#f59e0b"),
+            ("S4 滑动窗+LogOdds消警+防饥饿 (K=3,W=10,Belief,Q=2)", tr("滑动窗+视锥消警+防饥饿", "Window+Belief+Quota"), "#10b981"),
+        ]
+        lookup = {(a["scenario"], a["strategy"]): a for a in agg_rows}
+        x = np.arange(len(focus_scenarios))
+        width = 0.25
+
+        fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.2, 4.6))
+        for idx, (skey, slabel, color) in enumerate(strat_keys):
+            means = [lookup[(sc_name, skey)]["steps_mean"] for sc_name in focus_scenarios]
+            stds = [lookup[(sc_name, skey)]["steps_std"] for sc_name in focus_scenarios]
+            ax1.bar(x + (idx - 1) * width, means, width, yerr=stds, capsize=3,
+                    label=slabel, color=color, alpha=0.9)
+
+            net_ghost = [
+                max(0.0, lookup[(sc_name, skey)]["spurious_mean"] - lookup[(sc_name, skey)]["cancelled_mean"])
+                for sc_name in focus_scenarios
+            ]
+            ax2.bar(x + (idx - 1) * width, net_ghost, width, label=slabel, color=color, alpha=0.9)
+
+        ax1.axhline(789, color="#2563eb", ls="--", lw=1.1, label=tr("无噪基线 (789步)", "Clean baseline (789)"))
+        ax1.set_xticks(x)
+        ax1.set_xticklabels(short_sc)
+        ax1.set_ylabel(tr("闭环总步数（上限 3000）", "Closed-loop steps (cap 3000)"))
+        ax1.set_title(tr("(a) 误检扰动下的闭环收敛步数", "(a) Steps to convergence under FP"))
+        ax1.grid(axis="y", alpha=0.35)
+        ax1.legend(fontsize=8.5)
+
+        ax2.set_xticks(x)
+        ax2.set_xticklabels(short_sc)
+        ax2.set_ylabel(tr("未核销幽灵复检数（建单 - 主动销单）", "Uncancelled ghost tasks"))
+        ax2.set_title(tr("(b) 残余有效幽灵任务数", "(b) Residual uncancelled ghost tasks"))
+        ax2.grid(axis="y", alpha=0.35)
+        ax2.legend(fontsize=8.5)
+
+        fig.tight_layout()
+        plot_utils.save_fig(fig, fig_path)
+        print(f"[done] {fig_path}")
+    except Exception as exc:  # noqa: BLE001
+        print(f"[warn] 绘图跳过: {exc}")
+
+    print(f"[done] {json_path}")
+    print(f"[done] {md_path}")
+    return 0
 
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="视觉误检/漏检对巡检闭环的影响")
     ap.add_argument("--max-steps", type=int, default=3000)
     ap.add_argument("--seed", type=int, default=7)
+    ap.add_argument("--seeds", type=int, nargs="*", default=[7, 8, 9, 10, 11],
+                    help="--ablation 模式使用的随机种子列表")
     ap.add_argument("--p-miss", type=float, nargs="*", default=None,
                     help="漏检率列表（省略则跑 clean / 仅漏检 / 仅误检 / 实测 / 加倍 五档）")
     ap.add_argument("--p-fp", type=float, nargs="*", default=None,
                     help="误检率列表（省略则与下面默认档位对应）")
     ap.add_argument("--confirm-frames", type=int, nargs="*", default=None,
                     help="连续确认帧数列表（省略则跑 1/2/3 三档）")
+    ap.add_argument("--confirm-window", type=int, default=0,
+                    help="滑动确认窗口帧数（0=无界）")
+    ap.add_argument("--use-belief", action="store_true",
+                    help="开启视锥 Log-Odds 负观测消警")
+    ap.add_argument("--max-consecutive-defects", type=int, default=0,
+                    help="防饥饿配额（0=不限）")
+    ap.add_argument("--fp-mode", choices=["iid", "burst"], default="iid")
+    ap.add_argument("--burst-len", type=int, default=3)
     ap.add_argument("--conf-threshold", type=float, nargs="*", default=None,
                     help="调度器缺陷置信度门限列表（省略则沿用 decision.yaml）")
+    ap.add_argument("--ablation", action="store_true",
+                    help="一键运行多 seed 四档抗误检机制消融与出图")
     ap.add_argument("--out-dir", type=Path, default=None)
     args = ap.parse_args(argv)
 
@@ -159,6 +460,12 @@ def main(argv: list[str] | None = None) -> int:
             else resolve_path(cfg_get(pipeline_cfg, "paths.results_root", "../results")) / "noise")
     root = ensure_dir(root)
     tag = date_tag()
+
+    if args.ablation:
+        return _run_ablation(
+            decision_cfg, pipeline_cfg, root, tag,
+            seeds=list(args.seeds), max_steps=args.max_steps, burst_len=args.burst_len,
+        )
 
     misses = args.p_miss if args.p_miss is not None else [0.0, 0.0, 0.15, 0.15, 0.30]
     fps = args.p_fp if args.p_fp is not None else [0.0, 0.15, 0.0, 0.15, 0.30]
@@ -173,12 +480,19 @@ def main(argv: list[str] | None = None) -> int:
                 ledger = root / f"ledger_{tag}_{p_miss:.2f}_{p_fp:.2f}_k{k}_t{tname}.jsonl"
                 if ledger.exists():
                     ledger.unlink()
-                row = run_case(decision_cfg, pipeline_cfg, p_miss, p_fp, args.seed,
-                               args.max_steps, ledger, confirm_frames=k, conf_threshold=t)
+                row = run_case(
+                    decision_cfg, pipeline_cfg, p_miss, p_fp, args.seed,
+                    args.max_steps, ledger, confirm_frames=k, conf_threshold=t,
+                    confirm_window=args.confirm_window, use_belief=args.use_belief,
+                    max_consecutive_defects=args.max_consecutive_defects,
+                    fp_mode=args.fp_mode, burst_len=args.burst_len,
+                )
                 rows.append(row)
-                print(f"[case] k={k} t={tname} p_miss={p_miss:.2f} p_fp={p_fp:.2f} "
+                print(f"[case] k={k} w={args.confirm_window} belief={args.use_belief} "
+                      f"t={tname} p_miss={p_miss:.2f} p_fp={p_fp:.2f} "
                       f"-> steps={row['steps']} done={row['tasks_completed']} "
-                      f"(defect {row['defect_completed']}) created={row['tasks_created']} "
+                      f"(insp {row['inspection_completed']}/4, true_def {row['true_defects_found']}/3) "
+                      f"created={row['tasks_created']} cancel={row['tasks_cancelled']} "
                       f"collisions={row['collisions']}")
 
     json_path = root / f"noise_{tag}.json"
@@ -187,12 +501,14 @@ def main(argv: list[str] | None = None) -> int:
     md = ["# 视觉误差传播：漏检/误检对巡检闭环的影响", "",
           "仿真检测器按测得 P/R 注入噪声（broken P/R≈0.85，normal≈0.99）；"
           "K = 连续确认帧数（1 = 无确认，旧行为）。", "",
-          "| K | 门限 | p_miss | p_fp | 步数 | 完成 | 缺陷复检 | 创建任务 | 幽灵任务 | 碰撞 | 轨迹 m |",
-          "| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"]
+          "| K | W | Belief | 门限 | p_miss | p_fp | 步数 | 完成 | 常规巡检 | 真缺陷 | 创建任务 | 幽灵任务 | 主动销单 | 碰撞 | 轨迹 m |",
+          "| ---: | ---: | :---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"]
     for r in rows:
-        md.append(f"| {r['confirm_frames']} | {r['conf_threshold']:.2f} | {r['p_miss']:.2f} | "
-                  f"{r['p_fp']:.2f} | {r['steps']} | {r['tasks_completed']} | "
-                  f"{r['defect_completed']} | {r['tasks_created']} | {r['spurious_tasks']} | "
+        md.append(f"| {r['confirm_frames']} | {r['confirm_window']} | "
+                  f"{'Y' if r['use_belief'] else 'N'} | {r['conf_threshold']:.2f} | "
+                  f"{r['p_miss']:.2f} | {r['p_fp']:.2f} | {r['steps']} | {r['tasks_completed']} | "
+                  f"{r['inspection_completed']} | {r['true_defects_found']} | "
+                  f"{r['tasks_created']} | {r['spurious_tasks']} | {r['tasks_cancelled']} | "
                   f"{r['collisions']} | {r['trajectory_length_m']} |")
     md_path = root / f"noise_{tag}.md"
     md_path.write_text("\n".join(md) + "\n", encoding="utf-8")
