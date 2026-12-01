@@ -42,6 +42,10 @@ planner:
   replan_cooldown: 0.2     # s，两次重规划最短间隔
   max_replans: 2000
   safety_margin: 0.10      # m，膨胀半径 = robot_radius + safety_margin
+  stall_steps: 10          # 连续停滞步数，达到后进入恢复
+  recovery_cycles: 40      # 每次纯跟踪兜底或路径重接的控制周期上限
+  rejoin_speed: 0.18       # m/s，路径重接线速度上限
+  rejoin_tolerance_cells: 0.25  # 格，路径重接到达阈值，乘以地图分辨率换算为米
 
 scheduler:
   defect_confidence: 0.5   # 低于此置信度的缺陷不生成任务
@@ -51,6 +55,7 @@ scheduler:
   max_queue: 64
   confirm_frames: 1        # K 帧确认阈值（1=关闭确认保持基线兼容；抗误检推荐 2~3）
   confirm_window: 12       # 滑动时间窗帧数（0=不限窗口；>0 时仅统计最近 W 帧内的命中）
+  confirm_radius: 0.0      # m，候选跨帧关联半径（0=沿用任务去重半径）
   use_belief: false        # 视锥 Log-Odds 贝叶斯信念过滤与幽灵复检主动核销开关
   belief_hit: 1.2          # 命中一帧缺陷时的对数几率增量 (+l_hit)
   belief_miss: 0.45        # 点位处于无遮挡相机视锥内却未检出时的负观测衰减 (-l_miss)

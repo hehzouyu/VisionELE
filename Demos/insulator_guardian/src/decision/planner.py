@@ -24,6 +24,10 @@ class PlannerConfig:
     replan_cooldown: float = 0.2
     max_replans: int = 2000
     safety_margin: float = 0.1        # 膨胀半径 = robot_radius + safety_margin
+    stall_steps: int = 10
+    recovery_cycles: int = 40
+    rejoin_speed: float = 0.18
+    rejoin_tolerance_cells: float = 0.25
 
     @classmethod
     def from_dict(cls, cfg: dict | None) -> "PlannerConfig":
@@ -31,7 +35,9 @@ class PlannerConfig:
         defaults = cls()
         return cls(**{k: type(getattr(defaults, k))(cfg.get(k, getattr(defaults, k)))
                       for k in ("goal_tolerance", "deviation_threshold",
-                                "replan_cooldown", "max_replans", "safety_margin")})
+                                "replan_cooldown", "max_replans", "safety_margin",
+                                "stall_steps", "recovery_cycles", "rejoin_speed",
+                                "rejoin_tolerance_cells")})
 
 
 class Planner:
@@ -62,6 +68,7 @@ class Planner:
             gridmap.inflate(self.dwa_cfg.robot_radius + self.cfg.safety_margin)
             if inflate else gridmap
         )
+        self.footprint_map = gridmap.inflate(self.dwa_cfg.robot_radius) if inflate else gridmap
         self.dwa = DWAPlanner(self.planning_map, self.dwa_cfg)
         self.dwa.raw_map = gridmap       # 急停判断看真实墙距，不看膨胀边界
 
@@ -79,6 +86,7 @@ class Planner:
         self._prev_xy: tuple[float, float] | None = None
         self._stall_steps: int = 0
         self._recovery_steps: int = 0
+        self._recovery_anchor: tuple[float, float] | None = None
 
     # ------------------------------------------------------------------ 目标
     def set_goal(self, goal: TaskPoint | Sequence[float], yaw: float | None = None) -> bool:
@@ -97,6 +105,7 @@ class Planner:
         self._prev_xy = None
         self._stall_steps = 0
         self._recovery_steps = 0
+        self._recovery_anchor = None
         return True
 
     def clear_goal(self) -> None:
@@ -108,6 +117,7 @@ class Planner:
         self._prev_xy = None
         self._stall_steps = 0
         self._recovery_steps = 0
+        self._recovery_anchor = None
 
     @property
     def goal_xy(self) -> tuple[float, float] | None:
@@ -189,10 +199,17 @@ class Planner:
             self.v_prev = self.w_prev = 0.0
             return VelocityCommand.zero(stop=True)
 
-        assert self.path is not None
         self._update_stall(pose)
+        if self.path is None:
+            self.blocked = True
+            self.v_prev = self.w_prev = 0.0
+            return VelocityCommand.zero(stop=True)
+        if self._recovery_anchor is not None:
+            command = self._rejoin_path(pose, dt)
+            if command is not None:
+                return command
         if self._recovery_steps > 0:
-            return self._pursuit(pose)
+            return self._pursuit(pose, dt)
         # 近终点且朝向偏得厉害时先原地转向：DWA 在目标点附近容易「绕着目标画圈」，
         # 因为最小转弯半径 = v_max / w_max ≈ 0.67 m，目标落在圈内就永远切不进去。
         goal_dist = math.hypot(dx, dy)
@@ -238,17 +255,48 @@ class Planner:
             return False
         return bool(self.planning_map.line_clear_world(pose, back))
     def _update_stall(self, pose: Sequence[float]) -> None:
-        """统计「几乎没挪窝」的连续步数，超过阈值就切纯跟踪。"""
+        """首次停滞切纯跟踪，再次停滞时从实际位姿重规划。"""
         xy = (float(pose[0]), float(pose[1]))
         if self._prev_xy is not None:
             moved = math.hypot(xy[0] - self._prev_xy[0], xy[1] - self._prev_xy[1])
             self._stall_steps = self._stall_steps + 1 if moved < 0.01 else 0
         self._prev_xy = xy
-        if self._stall_steps >= 10:
-            self._recovery_steps = 40
+        if self._stall_steps >= self.cfg.stall_steps:
+            if self._recovery_steps == 0:
+                self._recovery_steps = self.cfg.recovery_cycles
+            elif self._recovery_anchor is None and self.replans < self.cfg.max_replans:
+                path = self.plan(pose)
+                if path and self.footprint_map.line_clear_world(pose, path[0]):
+                    self._recovery_anchor = path[0]
+                    self._recovery_steps = self.cfg.recovery_cycles
             self._stall_steps = 0
 
-    def _pursuit(self, pose: Sequence[float]) -> VelocityCommand:
+    def _rejoin_path(self, pose: Sequence[float], dt: float) -> VelocityCommand | None:
+        """从实际位姿接回新路径的起点，再交还路径跟踪。"""
+        assert self._recovery_anchor is not None
+        x, y, yaw = map(float, pose[:3])
+        dx, dy = self._recovery_anchor[0] - x, self._recovery_anchor[1] - y
+        distance = math.hypot(dx, dy)
+        tolerance = self.raw_map.resolution * self.cfg.rejoin_tolerance_cells
+        if distance <= tolerance or self._recovery_steps <= 0:
+            self._recovery_anchor = None
+            self._recovery_steps = 0
+            return None
+        self._recovery_steps -= 1
+        if dt <= 0.0:
+            self.v_prev = self.w_prev = 0.0
+            self.blocked = True
+            return VelocityCommand.zero(stop=True)
+        error = _wrap_angle(math.atan2(dy, dx) - yaw)
+        w = max(-self.dwa_cfg.w_max, min(self.dwa_cfg.w_max, error / dt))
+        v = min(self.cfg.rejoin_speed, self.dwa_cfg.v_max, distance / dt)
+        if abs(error - w * dt) > 1e-6 or not self.footprint_map.line_clear_world(pose, self._recovery_anchor):
+            v = 0.0
+        self.v_prev, self.w_prev = v, w
+        self.blocked = v == 0.0 and abs(w) < 1e-6
+        return VelocityCommand(v, w, stop=False)
+
+    def _pursuit(self, pose: Sequence[float], dt: float | None = None) -> VelocityCommand:
         """纯跟踪兜底：沿已验证的全局路径小步前进，DWA 无法脱困时用。
 
         取「能直线看通的最远路点」作为跟踪目标：机器人可能因膨胀层被判定
@@ -283,6 +331,13 @@ class Planner:
             v = min(v, max(0.08, self.dwa_cfg.v_max * goal_dist / self.dwa_cfg.approach_radius))
         if abs(w) < 0.15 and abs(err) > 0.15:
             w = 0.4 if err >= 0.0 else -0.4
+        # 兜底指令也须检查本周期的实际平移，避免弯道内侧切进障碍。
+        dt = self.dwa_cfg.dt if dt is None else dt
+        heading = float(pose[2]) + w * dt
+        next_xy = (float(pose[0]) + v * dt * math.cos(heading),
+                   float(pose[1]) + v * dt * math.sin(heading))
+        if v > 0.0 and not self.footprint_map.line_clear_world(pose, next_xy):
+            v = 0.0
         self.v_prev, self.w_prev = v, w
         self.blocked = self._recovery_steps <= 0
         return VelocityCommand(v, w, stop=False)

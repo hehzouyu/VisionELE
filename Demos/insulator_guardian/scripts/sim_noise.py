@@ -201,6 +201,7 @@ def run_case(
     max_consecutive_defects: int = 0,
     fp_mode: str = "iid",
     burst_len: int = 3,
+    confirm_radius: float | None = None,
 ) -> dict[str, Any]:
     scene = build_inspection_field()
     camera = CameraModel.from_dict(pipeline_cfg.get("camera"))
@@ -221,6 +222,8 @@ def run_case(
     )
     pipe.scheduler.cfg.confirm_frames = int(confirm_frames)
     pipe.scheduler.cfg.confirm_window = int(confirm_window)
+    if confirm_radius is not None:
+        pipe.scheduler.cfg.confirm_radius = float(confirm_radius)
     pipe.scheduler.cfg.use_belief = bool(use_belief)
     pipe.scheduler.cfg.max_consecutive_defects = int(max_consecutive_defects)
     if conf_threshold is not None:
@@ -234,6 +237,7 @@ def run_case(
         "p_fp": p_fp,
         "confirm_frames": int(confirm_frames),
         "confirm_window": int(confirm_window),
+        "confirm_radius": float(pipe.scheduler.cfg.confirm_radius),
         "use_belief": bool(use_belief),
         "max_consecutive_defects": int(max_consecutive_defects),
         "conf_threshold": float(pipe.scheduler.cfg.defect_confidence),
@@ -251,7 +255,7 @@ def _run_ablation(
     max_steps: int,
     burst_len: int,
 ) -> int:
-    """跑四档消融 × 多随机种子（i.i.d. 误检 + 连续驻留簇状误检）并输出 JSON / MD / 对比图。"""
+    """比较不同确认策略在单帧误检和连续误检下的表现，输出 JSON、Markdown 和对比图。"""
     import statistics
 
     strategies = [
@@ -260,6 +264,9 @@ def _run_ablation(
         dict(label="S2 无界确认 (K=3, W=∞)", k=3, win=0, belief=False, quota=0),
         dict(label="S3 滑动窗确认 (K=3, W=10)", k=3, win=10, belief=False, quota=0),
         dict(label="S4 滑动窗+LogOdds消警+防饥饿 (K=3,W=10,Belief,Q=2)", k=3, win=10, belief=True, quota=2),
+        dict(label="S5 四帧确认+LogOdds消警+防饥饿 (K=4,W=12,Belief,Q=2)", k=4, win=12, belief=True, quota=2),
+        dict(label="S6 四帧确认+窄关联门限 (K=4,W=12,R=0.30m,Belief,Q=2)",
+             k=4, win=12, belief=True, quota=2, radius=0.30),
     ]
     scenarios = [
         dict(sname="无噪声基线 (0/0)", mode="iid", p_miss=0.00, p_fp=0.00),
@@ -292,6 +299,7 @@ def _run_ablation(
                     max_consecutive_defects=st["quota"],
                     fp_mode=sc["mode"],
                     burst_len=burst_len,
+                    confirm_radius=st.get("radius", 0.0),
                 )
                 res["strategy"] = st["label"]
                 res["scenario"] = sc["sname"]
@@ -338,6 +346,8 @@ def _run_ablation(
         "  - **S1/S2 无界确认 (`K=2/3, W=∞`)**：2026-11-02 旧实现，候选点跨全周期永久累加；",
         "  - **S3 滑动窗确认 (`K=3, W=10`)**：仅保留最近 10 帧（1.0 s）命中，消除跨时段生日悖论误累加；",
         "  - **S4 完整闭环抗噪 (`K=3, W=10 + 视锥 Log-Odds 负观测核销 + Q=2 防饥饿`)**：接近复检点途中若无遮挡视锥持续未见缺陷则主动销单，并保证常规巡检不被饿死。",
+        "  - **S5 四帧确认 (`K=4, W=12`)**：沿用 S4 的核销与防饥饿策略，提高建单门槛，降低单次三帧误检触发复检的机会。",
+        "  - **S6 四帧确认 + 窄关联门限 (`R=0.30 m`)**：仅缩小候选跨帧关联半径，沿用 S5 的建单后去重与核销规则。",
         "",
         "| 工况 | 策略 | 收敛率 | 步数 (mean±std) | 常规巡检 (/4) | 真缺陷复检 (/3) | 幽灵建单 | 主动销单 | 总碰撞 | 轨迹 (m) |",
         "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
@@ -383,25 +393,33 @@ def _run_ablation(
             ("S2 无界确认 (K=3, W=∞)", tr("旧版 K=3 (无界)", "Old K=3 (Unbounded)"), "#ef4444"),
             ("S3 滑动窗确认 (K=3, W=10)", tr("滑动窗 K=3,W=10", "Sliding K=3,W=10"), "#f59e0b"),
             ("S4 滑动窗+LogOdds消警+防饥饿 (K=3,W=10,Belief,Q=2)", tr("滑动窗+视锥消警+防饥饿", "Window+Belief+Quota"), "#10b981"),
+            ("S5 四帧确认+LogOdds消警+防饥饿 (K=4,W=12,Belief,Q=2)", tr("四帧确认+视锥消警+防饥饿", "Four Hits+Belief+Quota"), "#6366f1"),
+            ("S6 四帧确认+窄关联门限 (K=4,W=12,R=0.30m,Belief,Q=2)", tr("四帧确认+0.30 m 关联", "Four Hits+0.30 m Gate"), "#0e7490"),
         ]
         lookup = {(a["scenario"], a["strategy"]): a for a in agg_rows}
         x = np.arange(len(focus_scenarios))
-        width = 0.25
+        width = 0.8 / len(strat_keys)
 
         fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.2, 4.6))
         for idx, (skey, slabel, color) in enumerate(strat_keys):
+            offset = (idx - (len(strat_keys) - 1) / 2) * width
             means = [lookup[(sc_name, skey)]["steps_mean"] for sc_name in focus_scenarios]
             stds = [lookup[(sc_name, skey)]["steps_std"] for sc_name in focus_scenarios]
-            ax1.bar(x + (idx - 1) * width, means, width, yerr=stds, capsize=3,
+            ax1.bar(x + offset, means, width, yerr=stds, capsize=3,
                     label=slabel, color=color, alpha=0.9)
 
             net_ghost = [
                 max(0.0, lookup[(sc_name, skey)]["spurious_mean"] - lookup[(sc_name, skey)]["cancelled_mean"])
                 for sc_name in focus_scenarios
             ]
-            ax2.bar(x + (idx - 1) * width, net_ghost, width, label=slabel, color=color, alpha=0.9)
+            ax2.bar(x + offset, net_ghost, width, label=slabel, color=color, alpha=0.9)
 
-        ax1.axhline(789, color="#2563eb", ls="--", lw=1.1, label=tr("无噪基线 (789步)", "Clean baseline (789)"))
+        clean_s0 = lookup[(scenarios[0]["sname"], strategies[0]["label"])]["steps_mean"]
+        ax1.axhline(
+            clean_s0, color="#2563eb", ls="--", lw=1.1,
+            label=tr(f"本次 S0 无噪声均值 ({clean_s0:g} 步)",
+                     f"Current clean S0 mean ({clean_s0:g} steps)"),
+        )
         ax1.set_xticks(x)
         ax1.set_xticklabels(short_sc)
         ax1.set_ylabel(tr("闭环总步数（上限 3000）", "Closed-loop steps (cap 3000)"))
@@ -450,7 +468,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--conf-threshold", type=float, nargs="*", default=None,
                     help="调度器缺陷置信度门限列表（省略则沿用 decision.yaml）")
     ap.add_argument("--ablation", action="store_true",
-                    help="一键运行多 seed 四档抗误检机制消融与出图")
+                    help="运行多 seed 抗误检机制消融与出图")
     ap.add_argument("--out-dir", type=Path, default=None)
     args = ap.parse_args(argv)
 

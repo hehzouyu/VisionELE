@@ -198,3 +198,26 @@ def test_quarantine_suppresses_immediate_respawn_until_cooldown_expires(open_map
     assert len(recreated) == 1
     assert sched.stats["tasks_created"] == 2
 
+
+def test_confirmation_radius_separates_observations_without_changing_task_deduplication(open_map):
+    config = SchedulerConfig.from_dict({
+        "confirm_frames": 4,
+        "confirm_window": 12,
+        "confirm_radius": 0.30,
+        "dedupe_radius": 1.0,
+    })
+    scheduler = InspectionScheduler(config, open_map)
+    pose = (1.0, 1.0)
+    for frame_id in (1, 2, 3):
+        assert scheduler.submit(_defect_event(6.0, 6.0, frame_id=frame_id), pose) == []
+
+    # 相邻的第二段观测不能作为第一个候选的第四帧。
+    assert scheduler.submit(_defect_event(6.34, 6.0, frame_id=6), pose) == []
+    created = scheduler.submit(_defect_event(6.04, 6.0, frame_id=7), pose)
+    assert len(created) == 1
+
+    # 建单后的同区域复检仍使用较宽的任务去重半径。
+    for frame_id in (8, 9, 10, 11):
+        assert scheduler.submit(_defect_event(6.34, 6.0, frame_id=frame_id), pose) == []
+    assert scheduler.pending() == created
+

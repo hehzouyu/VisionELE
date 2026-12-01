@@ -32,6 +32,8 @@ class SchedulerConfig:
     confirm_frames: int = 1
     # 滑动确认时间窗（帧）：0 = 不过期（旧行为）；>0 时只保留 [frame_id - W, frame_id] 内的观测。
     confirm_window: int = 0
+    # 跨帧候选关联半径（米）。0 时沿用任务去重半径。
+    confirm_radius: float = 0.0
     # 空间 Log-Odds 贝叶斯信念更新与视锥负观测消警（默认关闭以保持单帧单测向后兼容）。
     use_belief: bool = False
     belief_hit: float = 1.2
@@ -56,6 +58,7 @@ class SchedulerConfig:
             max_queue=int(cfg.get("max_queue", defaults.max_queue)),
             confirm_frames=int(cfg.get("confirm_frames", defaults.confirm_frames)),
             confirm_window=int(cfg.get("confirm_window", defaults.confirm_window)),
+            confirm_radius=float(cfg.get("confirm_radius", defaults.confirm_radius)),
             use_belief=bool(cfg.get("use_belief", defaults.use_belief)),
             belief_hit=float(cfg.get("belief_hit", defaults.belief_hit)),
             belief_miss=float(cfg.get("belief_miss", defaults.belief_miss)),
@@ -298,7 +301,9 @@ class InspectionScheduler:
             return xy, float(self.cfg.belief_max)
 
         x, y = xy
-        radius = max(float(self.cfg.dedupe_radius), 0.05)
+        radius = self.cfg.confirm_radius
+        if radius <= 0.0:
+            radius = max(self.cfg.dedupe_radius, 0.05)
         best_cid, best_dist = None, math.inf
         for cid, item in self._candidates.items():
             cx, cy = item["xy"]
