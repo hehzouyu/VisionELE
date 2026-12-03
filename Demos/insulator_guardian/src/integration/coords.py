@@ -1,4 +1,4 @@
-"""像素 ↔ 世界坐标（单目地面投影口径）。
+"""已标定单目相机的像素、世界射线和世界坐标转换。
 
 假设：缺陷落点在地面平面 ``z = 0``，相机固定车体、已知内参与俯仰角。
 这是仿真阶段的近似口径（实机需要标定，或换测距/双目），README 里写明了限制。
@@ -83,20 +83,34 @@ def camera_position(camera: CameraModel, pose: Sequence[float]) -> np.ndarray:
     return np.array([x + offset[0], y + offset[1], camera.height_m], dtype=float)
 
 
-def pixel_to_ground(
+def _pixel_direction_world(
     camera: CameraModel,
     pose: Sequence[float],
     u: float,
     v: float,
-) -> tuple[float, float] | None:
-    """像素 → 地面世界坐标；射线朝上（打不到地面）时返回 None。"""
+) -> np.ndarray:
     ray_cam = np.array([(float(u) - camera.cx) / camera.fx,
                         (float(v) - camera.cy) / camera.fy,
                         1.0], dtype=float)
     ray_roll = _rot_x(math.radians(camera.roll_deg)) @ ray_cam
     ray_robot = np.array([ray_roll[2], -ray_roll[0], -ray_roll[1]], dtype=float)
     ray_tilt = _rot_y(camera.pitch_rad) @ ray_robot
-    ray_world = _rot_z(float(pose[2])) @ ray_tilt
+    return _rot_z(float(pose[2])) @ ray_tilt
+
+
+def pixel_to_world_ray(
+    camera: CameraModel, pose: Sequence[float], u: float, v: float,
+) -> tuple[np.ndarray, np.ndarray]:
+    """返回世界系中的相机光心和归一化视线方向。像素应已去畸变。"""
+    direction = _pixel_direction_world(camera, pose, u, v)
+    return camera_position(camera, pose), direction / np.linalg.norm(direction)
+
+
+def pixel_to_ground(
+    camera: CameraModel, pose: Sequence[float], u: float, v: float,
+) -> tuple[float, float] | None:
+    """像素 → 地面世界坐标；射线朝上时返回 None。"""
+    ray_world = _pixel_direction_world(camera, pose, u, v)
     if ray_world[2] >= -1e-9:
         return None
     origin = camera_position(camera, pose)
@@ -107,17 +121,18 @@ def pixel_to_ground(
     return (float(point[0]), float(point[1]))
 
 
-def ground_to_pixel(
+def world_to_pixel(
     camera: CameraModel,
     pose: Sequence[float],
     x: float,
     y: float,
+    z: float,
 ) -> tuple[float, float, bool]:
-    """地面世界坐标 → 像素 ``(u, v, visible)``。"""
+    """三维世界坐标 → 像素 ``(u, v, visible)``。"""
     px, py, yaw = float(pose[0]), float(pose[1]), float(pose[2])
-    rel = np.array([float(x) - px, float(y) - py, 0.0])
+    rel = np.array([float(x) - px, float(y) - py, float(z)])
     local = _rot_z(-yaw) @ rel
-    local = np.array([local[0] - camera.mount_x, local[1] - camera.mount_y, -camera.height_m])
+    local = np.array([local[0] - camera.mount_x, local[1] - camera.mount_y, local[2] - camera.height_m])
     ray_robot = _rot_y(-camera.pitch_rad) @ local
     x_c, y_c, z_c = -ray_robot[1], -ray_robot[2], ray_robot[0]
     if z_c <= 1e-6:
@@ -128,6 +143,13 @@ def ground_to_pixel(
     v = camera.fy * y_c / z_c + camera.cy
     visible = (0.0 <= u < camera.width) and (0.0 <= v < camera.height)
     return (float(u), float(v), bool(visible))
+
+
+def ground_to_pixel(
+    camera: CameraModel, pose: Sequence[float], x: float, y: float,
+) -> tuple[float, float, bool]:
+    """将世界地面坐标投到图像。"""
+    return world_to_pixel(camera, pose, x, y, 0.0)
 
 
 def bearing_range(camera: CameraModel, pose: Sequence[float], x: float, y: float) -> tuple[float, float]:
@@ -141,10 +163,12 @@ def fill_world_xy(
     event: DetectionEvent,
     camera: CameraModel,
     pose: Sequence[float],
+    *,
+    project_defects: bool = True,
 ) -> DetectionEvent:
     """把事件里所有检测框中心的像素坐标填成世界坐标（原地修改并返回）。"""
     for det in event.detections:
-        if det.world_xy is not None:
+        if det.world_xy is not None or (det.is_defect and not project_defects):
             continue
         u, v = det.center
         point = pixel_to_ground(camera, pose, u, v)

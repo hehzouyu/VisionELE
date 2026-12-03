@@ -1,4 +1,4 @@
-"""仿真检测器：把「地面真值缺陷点」按相机口径投成像素框。
+"""仿真检测器：把场景真值按相机口径投成像素框。
 
 用途只有一个——在接入真 CA-YOLO 之前，让「检测 → 任务点 → 导航 → 台账」
 这条链路能跑通、能计时、能可视化。它**不**代表识别精度：框是由真值点
@@ -16,19 +16,20 @@ from typing import Sequence
 
 import numpy as np
 
-from ..integration.coords import CameraModel, ground_to_pixel
+from ..integration.coords import CameraModel, world_to_pixel
 from ..integration.schema import Detection
 
 
 @dataclass(frozen=True)
 class InsulatorMark:
-    """地面真值：缺陷点在地面的投影位置（仿真用）。"""
+    """场景真值。高度默认是地面，便于复现已有仿真。"""
 
     x: float
     y: float
     class_id: int
     size_m: float = 0.25       # 绝缘子片在画面里的近似尺度（米）
     confidence: float = 0.9    # 合成置信度（缺陷通常更高）
+    z_m: float = 0.0
 
 
 @dataclass
@@ -72,7 +73,7 @@ class SimulatedDetector:
                 continue
             if not self._visible(mark, pose):
                 continue
-            u, v, inside = ground_to_pixel(self.camera, pose, mark.x, mark.y)
+            u, v, inside = world_to_pixel(self.camera, pose, mark.x, mark.y, mark.z_m)
             if not inside:
                 continue
             half = 0.5 * mark.size_m * self.camera.fx / max(dist, 1e-6)

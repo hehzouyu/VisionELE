@@ -42,6 +42,7 @@ class DWAConfig:
     weights: dict[str, float] = field(
         default_factory=lambda: {"heading": 0.8, "dist": 0.6, "vel": 0.4, "clearance": 0.2}
     )
+    lookahead_oscillation_cycles: int = 0
 
     @classmethod
     def from_dict(cls, cfg: dict | None, robot_radius: float = 0.3) -> "DWAConfig":
@@ -55,6 +56,9 @@ class DWAConfig:
             "approach_radius",
         )}
         return cls(robot_radius=float(robot_radius), weights=weights,
+                   lookahead_oscillation_cycles=int(
+                       cfg.get("lookahead_oscillation_cycles", defaults.lookahead_oscillation_cycles)
+                   ),
                    **{k: float(v) for k, v in values.items()})
 
     @property
@@ -100,6 +104,9 @@ class DWAPlanner:
         self.map = gridmap
         self.cfg = config or DWAConfig()
         self.raw_map: GridMap | None = None
+        self._target_path: Sequence[Sequence[float]] | np.ndarray | None = None
+        self._target_at_start: bool | None = None
+        self._target_flips = 0
 
     # ------------------------------------------------------------------ 查询
     def obstacle_distance(self, pos: Sequence[float]) -> float:
@@ -111,7 +118,7 @@ class DWAPlanner:
         path: Sequence[Sequence[float]] | np.ndarray,
         pos: Sequence[float],
     ) -> tuple[float, float]:
-        """从路径最近点向前看，绝不回头（nav_demo 里踩过的坑）。"""
+        """选择沿路径的局部跟踪目标。"""
         if len(path) == 0:
             return float(pos[0]), float(pos[1])
         arr = np.asarray(path, dtype=float).reshape(-1, 2)
@@ -121,6 +128,46 @@ class DWAPlanner:
         while i < len(arr) - 1 and math.hypot(arr[i, 0] - pos[0], arr[i, 1] - pos[1]) < self.cfg.lookahead:
             i += 1
         return float(arr[i, 0]), float(arr[i, 1])
+
+    def _interpolated_lookahead(self, path: np.ndarray, pos: Sequence[float]) -> tuple[float, float]:
+        """投影到最近线段，从投影点沿折线前进预瞄距离。"""
+        starts = path[:-1]
+        segments = np.diff(path, axis=0)
+        lengths = np.linalg.norm(segments, axis=1)
+        offset = np.asarray(pos[:2], dtype=float) - starts
+        fractions = np.divide(
+            np.sum(offset * segments, axis=1), lengths * lengths,
+            out=np.zeros_like(lengths), where=lengths > 0.0,
+        ).clip(0.0, 1.0)
+        residuals = offset - fractions[:, None] * segments
+        nearest = int(np.argmin(np.sum(residuals * residuals, axis=1)))
+        stations = np.r_[0.0, np.cumsum(lengths)]
+        target = stations[nearest] + fractions[nearest] * lengths[nearest] + max(0.0, self.cfg.lookahead)
+        if target >= stations[-1]:
+            return float(path[-1, 0]), float(path[-1, 1])
+        index = int(np.searchsorted(stations, target, side="right")) - 1
+        point = starts[index] + segments[index] * ((target - stations[index]) / lengths[index])
+        return float(point[0]), float(point[1])
+
+    def _control_target(
+        self, path: Sequence[Sequence[float]] | np.ndarray, pos: Sequence[float],
+    ) -> tuple[float, float]:
+        target = self.lookahead_point(path, pos)
+        cycles = self.cfg.lookahead_oscillation_cycles
+        if cycles <= 0 or len(path) < 2:
+            return target
+        if self._target_path is not path:
+            self._target_path = path
+            self._target_at_start = None
+            self._target_flips = 0
+        if self._target_flips < 2 * cycles:
+            at_start = target == (float(path[0][0]), float(path[0][1]))
+            if self._target_at_start is not None and self._target_at_start != at_start:
+                self._target_flips += 1
+            self._target_at_start = at_start
+        if self._target_flips >= 2 * cycles:
+            return self._interpolated_lookahead(np.asarray(path, dtype=float).reshape(-1, 2), pos)
+        return target
 
     # ------------------------------------------------------------------ 采样与预测
     def sample_window(self, v_cur: float, w_cur: float) -> tuple[np.ndarray, np.ndarray]:
@@ -195,7 +242,7 @@ class DWAPlanner:
         w_cur: float = 0.0,
     ) -> DWAResult:
         pos = (float(pose[0]), float(pose[1]))
-        target = self.lookahead_point(path, pos)
+        target = self._control_target(path, pos)
         start = np.array([[pos[0], pos[1]]], dtype=float)
 
         obstacle_dist = self.obstacle_distance(pos)

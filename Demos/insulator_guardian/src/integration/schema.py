@@ -40,6 +40,8 @@ class Detection:
     confidence: float
     bbox: BBox
     world_xy: tuple[float, float] | None = None
+    world_xyz: tuple[float, float, float] | None = None
+    visual_track_id: str | None = None
 
     def __post_init__(self) -> None:
         self.class_id = int(self.class_id)
@@ -53,6 +55,10 @@ class Detection:
             raise ValueError(f"bbox 需要 x2>=x1 且 y2>=y1，收到 {self.bbox}")
         if self.world_xy is not None:
             self.world_xy = (float(self.world_xy[0]), float(self.world_xy[1]))
+        if self.world_xyz is not None:
+            x, y, z = self.world_xyz
+            self.world_xyz = (float(x), float(y), float(z))
+            self.world_xy = self.world_xyz[:2]
 
     # -- 便捷属性 ---------------------------------------------------------
     @property
@@ -75,12 +81,17 @@ class Detection:
 
     # -- 序列化 -----------------------------------------------------------
     def to_dict(self) -> dict[str, Any]:
-        return {
+        data = {
             "class_id": self.class_id,
             "confidence": self.confidence,
             "bbox": list(self.bbox),
             "world_xy": list(self.world_xy) if self.world_xy is not None else None,
         }
+        if self.world_xyz is not None:
+            data["world_xyz"] = list(self.world_xyz)
+        if self.visual_track_id is not None:
+            data["visual_track_id"] = self.visual_track_id
+        return data
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> "Detection":
@@ -89,6 +100,8 @@ class Detection:
             confidence=data["confidence"],
             bbox=tuple(data["bbox"]),
             world_xy=tuple(data["world_xy"]) if data.get("world_xy") is not None else None,
+            world_xyz=tuple(data["world_xyz"]) if data.get("world_xyz") is not None else None,
+            visual_track_id=data.get("visual_track_id"),
         )
 
 

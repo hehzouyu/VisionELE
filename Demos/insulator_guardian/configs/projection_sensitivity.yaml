@@ -1,0 +1,14 @@
+# 投影敏感性实验。原有 sim_noise.py 入口默认关闭投影扰动。
+seeds: [7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21]
+sigma_m: [0.0, 0.05, 0.10, 0.20]  # 每个世界坐标轴的高斯标准差
+bias_m: [0.0, 0.10, 0.20, 0.30]   # 沿世界坐标 +x 的固定偏移
+confirm_radius_m: [0.0, 0.20, 0.30, 0.50]  # 0.0 表示沿用任务去重半径
+confirm_frames: 4
+confirm_window: 12
+use_belief: true
+max_consecutive_defects: 2
+fp_mode: burst
+burst_len: 3
+p_miss: 0.30
+p_fp: 0.30
+max_steps: 3000

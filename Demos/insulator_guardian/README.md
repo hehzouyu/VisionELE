@@ -35,7 +35,8 @@ insulator_guardian/
 │   │   └── scheduler.py     #   巡检任务调度（缺陷复检机位规划、去重）
 │   ├── integration/         # 线程接缝：数据结构、坐标、仿真场景、闭环
 │   │   ├── schema.py        #   Detection / DetectionEvent / TaskPoint / VelocityCommand
-│   │   ├── coords.py        #   像素 ↔ 地面坐标（相机针孔模型）
+│   │   ├── coords.py        #   像素、世界视线与地面坐标（针孔模型）
+│   │   ├── triangulation.py #   可选的多视角缺陷定位
 │   │   ├── sim_detector.py  #   闭环仿真用「真值检测器」（非识别精度）
 │   │   ├── scene.py         #   12×8 m 走廊场景 + 7 个真值缺陷点
 │   │   └── pipeline.py      #   感知→调度→规划→控制 单步闭环 + 台账
@@ -146,6 +147,21 @@ pip install torch torchvision ultralytics
 
 ---
 
+### 连续相机帧的身份关联
+
+对连续视频，可在构建管线时开启 `visual_tracking.enabled`。向 `process` 或 `tick` 提供有连续编号的 `Frame`，图像使用 OpenCV 的 BGR 或灰度 uint8 数组。例如，已有相机、检测器和位姿输入时：
+
+```python
+pipeline_cfg = load_config("pipeline", {"visual_tracking": {"enabled": True}})
+pipe = InspectionPipeline.build(
+    load_config("decision"), pipeline_cfg, gridmap,
+    detector=lambda frame: detector.detect(frame.image),
+)
+event, created = pipe.process(Frame(frame_id=i, image=bgr, pose=pose))
+```
+
+每个有效新框分配一个 `visual_track_id`。相邻图像估计的运动为双向光流提供初值，同类别检测框通过唯一投票匹配后沿用身份。该字段随事件写入台账。空检测帧只传递仍有效的特征点，不生成预测检测；无图像、帧号不连续、分辨率改变或管线复位都会重新开始关联。此字段用于图像序列内的身份核对，三维定位与复检任务继续使用现有规则。默认配置关闭此功能。
+
 ## 4. 复现链路
 
 1. **构建场景**：`src/integration/scene.py::build_inspection_field()` 生成 120×80
@@ -157,7 +173,11 @@ pip install torch torchvision ultralytics
    `results/plots/latency_<date>.png`（每拍耗时）、`results/gifs/nav_demo_<date>.gif`，
    以及 `results/benchmarks/pipeline_<date>.json` 与同名 `.md`。所有数字都由代码算出来，不手填。
 
-当前基线（`python scripts/demo_pipeline.py`，seed=7）：
+**多视角定位实验**。在 `configs/pipeline.yaml` 中设置 `triangulation.enabled: true`，即可通过同一闭环入口启用。匹配优先选择已通过三维验证的同类别轨迹，在重投影误差相近时检查暂定轨迹的帧连续性，仍有歧义时等待后续观测。缺陷累积到三个有足够位移和视差的匹配视角后，才在台账中输出 `world_xyz` 并将其平面坐标交给调度器。定位依赖已标定的相机、去畸变的框中心以及与帧同步的世界位姿。同类目标交叠或框中心随视角变化时，可能推迟或缺失定位。默认配置使用原有地面投影。
+
+**稀疏路径的 DWA 预瞄实验**。将 `configs/decision.yaml` 的 `dwa.lookahead_oscillation_cycles` 设为 `2`，同一条路径的预瞄目标在起点与其他路点之间往返两轮后，会改用沿路径弧长插值的预瞄点。重规划后重新计数。默认 `0` 关闭这一判断。
+
+历史环境恢复基线（`python scripts/demo_pipeline.py`，seed=7）：
 
 | 指标 | 数值 |
 | --- | ---: |

@@ -27,6 +27,7 @@ dwa:
   dt: 0.1                  # s
   horizon: 2.0             # s，前向预测时长
   lookahead: 0.6           # m，路径预瞄距离
+  lookahead_oscillation_cycles: 0  # 同一路径出现指定轮次的起点往返后启用插值，0 关闭
   stop_distance: 0.30      # m，最近障碍距离低于此值急停（=车体半径，贴墙即停）
   approach_radius: 0.80    # m，距终点小于此值按比例限速，避免冲过头绕圈
   clearance_cap: 0.6       # m，余量评分归一化上限

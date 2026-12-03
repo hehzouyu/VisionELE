@@ -76,3 +76,23 @@ def test_result_trajectory_includes_start(dwa):
     assert result.trajectory[0] == pytest.approx((3.0, 3.0))
     assert result.command.linear == pytest.approx(result.v)
     assert result.command.stop is False
+
+
+def test_interpolated_lookahead_follows_bend_and_skips_repeated_waypoints(dwa):
+    path = np.array([(1.0, 1.0), (2.0, 1.0), (2.0, 1.0), (2.0, 3.0)])
+    assert dwa._interpolated_lookahead(path, (1.8, 1.0)) == pytest.approx((2.0, 1.4))
+    assert dwa._interpolated_lookahead(path, (2.0, 2.9)) == pytest.approx((2.0, 3.0))
+    repeated = np.array([(2.0, 3.0)] * 3)
+    assert dwa._interpolated_lookahead(repeated, (1.0, 1.0)) == pytest.approx((2.0, 3.0))
+
+
+def test_waypoint_oscillation_switches_to_interpolation_only_for_current_path(dwa):
+    dwa.cfg = DWAConfig.from_dict({"lookahead_oscillation_cycles": 2})
+    path = [(2.15, 1.15), (4.95, 1.15)]
+    near = (2.58, 1.55, 0.0)
+    far = (2.66, 1.55, 0.0)
+    for pose, expected in ((near, path[-1]), (far, path[0]), (near, path[-1]), (far, path[0])):
+        assert dwa.compute(pose, path).target == pytest.approx(expected)
+    assert dwa.compute(near, path).target == pytest.approx((3.18, 1.15))
+    assert dwa.compute(far, path).target == pytest.approx((3.26, 1.15))
+    assert dwa.compute(far, list(path)).target == pytest.approx(path[0])

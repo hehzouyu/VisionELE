@@ -17,6 +17,7 @@ import json
 import math
 import random
 import sys
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -35,6 +36,14 @@ from src.decision.map import FREE
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 CONF_JITTER = 0.05
+
+
+@dataclass(frozen=True)
+class ProjectionNoise:
+    """地面投影坐标的实验扰动，长度单位均为米。"""
+
+    sigma: float
+    bias_xy: tuple[float, float]
 
 
 class NoisyDetector:
@@ -57,6 +66,7 @@ class NoisyDetector:
         fp_mode: str = "iid",
         burst_len: int = 3,
         camera: CameraModel | None = None,
+        projection_noise: ProjectionNoise | None = None,
     ):
         self.base = base
         self.gridmap = gridmap
@@ -67,6 +77,8 @@ class NoisyDetector:
         self.fp_mode = str(fp_mode)
         self.burst_len = max(1, int(burst_len))
         self.rng = random.Random(seed)
+        self.seed = seed
+        self.projection_noise = projection_noise
         self._burst_xy: tuple[float, float] | None = None
         self._burst_left: int = 0
         self.stats = {"calls": 0, "dropped": 0, "injected": 0, "bursts": 0}
@@ -141,7 +153,41 @@ class NoisyDetector:
                 world_xy=(x, y),
             ))
             self.stats["injected"] += 1
+        if self.projection_noise is not None:
+            self._perturb_projection(frame, kept)
         return kept
+
+    def _perturb_projection(self, frame, detections: list[Detection]) -> None:
+        noise = self.projection_noise
+        assert noise is not None
+        if noise.sigma == 0.0 and noise.bias_xy == (0.0, 0.0):
+            return
+
+        # 每帧独立随机流，扰动采样不改变漏检和误检注入的随机流。
+        rng = random.Random(f"{self.seed}:{frame.frame_id}")
+        bx, by = noise.bias_xy
+        for det in detections:
+            if not det.is_defect:
+                continue
+            xy = det.world_xy
+            if xy is None:
+                xy = pixel_to_ground(self.camera, frame.pose, *det.center)
+            if xy is not None:
+                det.world_xy = (xy[0] + bx + rng.gauss(0.0, noise.sigma),
+                                xy[1] + by + rng.gauss(0.0, noise.sigma))
+
+
+class _ProjectionSensitivityPipeline(InspectionPipeline):
+    """只在敏感性实验中保留新建复检任务的定位，便于独立统计幽灵建单。"""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.created_claims: list[tuple[float, float]] = []
+
+    def process(self, frame):
+        event, created = super().process(frame)
+        self.created_claims.extend(self.scheduler._claims[id(task)] for task in created)
+        return event, created
 
 
 def collect(scene, pipe) -> dict[str, Any]:
@@ -202,6 +248,7 @@ def run_case(
     fp_mode: str = "iid",
     burst_len: int = 3,
     confirm_radius: float | None = None,
+    projection_noise: ProjectionNoise | None = None,
 ) -> dict[str, Any]:
     scene = build_inspection_field()
     camera = CameraModel.from_dict(pipeline_cfg.get("camera"))
@@ -212,9 +259,11 @@ def run_case(
         seed=seed,
     )
     det = NoisyDetector(
-        base, scene.gridmap, p_miss, p_fp, seed=seed, fp_mode=fp_mode, burst_len=burst_len
+        base, scene.gridmap, p_miss, p_fp, seed=seed, fp_mode=fp_mode, burst_len=burst_len,
+        projection_noise=projection_noise,
     )
-    pipe = InspectionPipeline.build(
+    pipeline_type = InspectionPipeline if projection_noise is None else _ProjectionSensitivityPipeline
+    pipe = pipeline_type.build(
         decision_cfg, pipeline_cfg, scene.gridmap, det,
         start_pose=scene.start_pose,
         inspect_points=scene.inspect_points,
@@ -230,6 +279,16 @@ def run_case(
         pipe.scheduler.cfg.defect_confidence = float(conf_threshold)
     pipe.run(max_steps=max_steps)
     out = collect(scene, pipe)
+    if isinstance(pipe, _ProjectionSensitivityPipeline):
+        truths = [(mark.x, mark.y) for mark in scene.defect_marks]
+        out.update(
+            truth_defect_count=len(truths),
+            ghost_tasks_created=sum(
+                all(math.dist(claim, truth) > pipe.scheduler.cfg.dedupe_radius for truth in truths)
+                for claim in pipe.created_claims
+            ),
+            footprint_collision_steps=pipe.summary()["collisions"],
+        )
     out.update({
         "seed": int(seed),
         "fp_mode": fp_mode,

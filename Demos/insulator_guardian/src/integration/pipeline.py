@@ -14,9 +14,9 @@ from __future__ import annotations
 
 import math
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
-from typing import Any, Callable, Iterable, Sequence
+from typing import TYPE_CHECKING, Any, Callable, Iterable, Sequence
 
 from ..decision.dwa import DWAConfig
 from ..decision.astar import AStarConfig
@@ -26,8 +26,12 @@ from ..decision.scheduler import InspectionScheduler, SchedulerConfig
 from ..utils.config import cfg_get, resolve_path
 from ..utils.io import append_jsonl, date_tag, ensure_dir, iso_now, new_id, percentile, save_json
 from ..utils.logger import get_logger
-from .coords import CameraModel, fill_world_xy, ground_to_pixel
+from .coords import CameraModel, fill_world_xy, world_to_pixel
 from .schema import Detection, DetectionEvent, TaskPoint, VelocityCommand
+from .triangulation import DefectTriangulator, TriangulationConfig
+
+if TYPE_CHECKING:
+    from .visual_tracking import VisualTracker
 
 
 @dataclass(eq=False)
@@ -113,6 +117,8 @@ class InspectionPipeline:
         ledger_path: str | Path | None = None,
         logger=None,
         inspect_points: Iterable[Sequence[float]] | None = None,
+        triangulator: DefectTriangulator | None = None,
+        visual_tracker: VisualTracker | None = None,
     ):
         self.map = gridmap
         self.planner = planner or Planner(gridmap)
@@ -125,6 +131,8 @@ class InspectionPipeline:
             self.scheduler.add_inspection_points(self.inspect_points)
         self.detector = detector
         self.camera = camera or CameraModel()
+        self.triangulator = triangulator
+        self.visual_tracker = visual_tracker
         self.robot = robot or SimRobot()
         self.start_pose: tuple[float, float, float] = tuple(self.robot.pose)  # type: ignore[assignment]
         self.dt = float(dt)
@@ -169,6 +177,12 @@ class InspectionPipeline:
             ledger_path = ensure_dir(results_root / "logs") / f"defect_ledger_{date_tag()}.jsonl"
 
         camera = CameraModel.from_dict(pipeline_cfg.get("camera"))
+        triangulation_cfg = TriangulationConfig.from_dict(pipeline_cfg.get("triangulation"))
+        tracking = dict(pipeline_cfg.get("visual_tracking") or {})
+        visual_tracker = None
+        if tracking.pop("enabled", False):
+            from .visual_tracking import TrackingConfig, VisualTracker
+            visual_tracker = VisualTracker(TrackingConfig(**tracking))
         return cls(
             gridmap=gridmap,
             planner=planner,
@@ -182,6 +196,8 @@ class InspectionPipeline:
             ledger_path=ledger_path,
             logger=logger,
             inspect_points=inspect_points,
+            triangulator=DefectTriangulator(camera, triangulation_cfg) if triangulation_cfg.enabled else None,
+            visual_tracker=visual_tracker,
         )
 
     # ------------------------------------------------------------------ 单步
@@ -199,13 +215,18 @@ class InspectionPipeline:
         return list(self.detector(frame))
 
     def _point_in_fov(self, pose: Sequence[float], x: float, y: float) -> bool:
-        """判断地面点 ``(x, y)`` 是否落在当前相机几何视锥内（留 8px 边缘余量防边界抖动）。"""
+        """判断任务定位是否落在当前相机视锥内，留 8px 边缘余量。"""
         max_r = float(getattr(self.detector, "max_range_m", 6.0))
         dx, dy = float(x) - float(pose[0]), float(y) - float(pose[1])
         dist = math.hypot(dx, dy)
         if dist > max_r or dist < 1e-6:
             return False
-        u, v, visible = ground_to_pixel(self.camera, pose, x, y)
+        height = 0.0
+        if self.triangulator is not None:
+            height = self.triangulator.height_near(x, y, self.scheduler.cfg.dedupe_radius)
+            if height is None:
+                return False
+        u, v, visible = world_to_pixel(self.camera, pose, x, y, height)
         if not visible:
             return False
         margin = 8.0
@@ -215,9 +236,14 @@ class InspectionPipeline:
 
     def process(self, frame: Frame) -> tuple[DetectionEvent, list[TaskPoint]]:
         detections = self.detect(frame)
+        if self.visual_tracker is not None:
+            detections = [replace(det, visual_track_id=None) for det in detections]
+            self.visual_tracker.update(frame.frame_id, frame.image, detections)
         event = DetectionEvent(frame_id=frame.frame_id, timestamp=frame.timestamp, detections=detections)
         if detections:
-            fill_world_xy(event, self.camera, frame.pose)
+            fill_world_xy(event, self.camera, frame.pose, project_defects=self.triangulator is None)
+        if self.triangulator is not None:
+            self.triangulator.update(event, frame.pose, self.scheduler.cfg.defect_confidence)
         created = self.scheduler.submit(
             event,
             current_pose=frame.pose,
@@ -365,6 +391,10 @@ class InspectionPipeline:
         self.robot.x, self.robot.y, self.robot.yaw = self.start_pose
         self.planner.reset()
         self.scheduler.reset()
+        if self.visual_tracker is not None:
+            self.visual_tracker.reset()
+        if self.triangulator is not None:
+            self.triangulator.reset()
         reset_detector = getattr(self.detector, "reset", None)
         if callable(reset_detector):
             reset_detector()

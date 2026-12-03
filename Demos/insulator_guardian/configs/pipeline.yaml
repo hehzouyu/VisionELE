@@ -1,6 +1,5 @@
 # 联动层：相机标定 / 端到端循环 / 产物路径
-# 相机采用「单目地面投影」口径：假设缺陷落点在地面平面 z=0，
-# 这是仿真阶段的近似，实机需要标定或换用测距/双目。
+# 默认采用单目地面投影 z=0；多视角三维定位由 triangulation.enabled 启用。
 camera:
   width: 640
   height: 480
@@ -12,6 +11,41 @@ camera:
   pitch_deg: 25.0          # 下俯角（>0 = 朝下看）
   mount_x: 0.0             # 相机在车体坐标系中的前后偏移
   mount_y: 0.0
+
+triangulation:
+  enabled: false
+  min_views: 3               # 有效观测视角数
+  min_baseline_m: 0.20       # 相机光心间的最小位移
+  min_parallax_deg: 2.0      # 解算所需的最小射线夹角
+  max_reprojection_px: 5.0   # 匹配和内点重投影门限
+  association_margin_px: 1.5  # 两个匹配的误差至少相差这些像素才按误差区分
+  min_range_m: 0.25
+  max_range_m: 10.0
+  min_height_m: -0.10        # 允许地面点的少量估计误差
+  max_height_m: 5.0
+  max_track_age_frames: 90
+  max_views: 8
+  max_tracks: 24
+
+visual_tracking:
+  enabled: false             # 连续实拍帧上的光流关联，检测事件记录 visual_track_id
+  orb_features: 2000
+  ratio: 0.75
+  ransac_px: 3.0
+  min_inliers: 5
+  max_corners: 40
+  quality: 0.01
+  min_distance: 4
+  context_pad: 35
+  grabcut_iterations: 5
+  seed: 42
+  erosion_size: 3
+  lk_window: 19
+  lk_level: 2
+  fb_px: 1.0
+  min_tracks: 4
+  min_fraction: 0.35
+  max_gap: 90                 # 距上次检测帧的最大帧数
 
 pipeline:
   dt: 0.1                  # s，仿真步长
