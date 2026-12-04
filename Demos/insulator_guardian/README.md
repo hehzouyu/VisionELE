@@ -1,6 +1,12 @@
 # 绝缘卫士 Insulator Guardian
 
-> 基于 CA 注意力机制的绝缘子缺陷检测自主巡检机器人 —— **可跑通、可复现、口径写清楚**的工程落地骨架。
+> 绝缘子缺陷检测与巡检复检闭环仿真工程。
+
+**研究主线已收尾，结论为 NO-GO。** 第五阶段 B4 未达到预先冻结的验收条件。工程可复用，结果口径限于当前固定观测流仿真。默认保持 `legacy_k_confirm`＋`fifo`，`target_lifecycle`、`nearest`、`utility` 均需显式配置。
+
+[状态总表](PROJECT_RESEARCH_STATUS.md) · [负结果摘要](STAGE5_NEGATIVE_RESULTS.md) · [可复用资产](REUSABLE_ASSETS.md) · [证据矩阵](RESEARCH_EVIDENCE_MATRIX.md) · [封存与恢复条件](NO_GO_CLOSURE.md)
+
+**冻结状态：`FROZEN_NO_GO`** — 已完成本地只读封存与快照标记，详见 [FROZEN_STATE.md](FROZEN_STATE.md)。
 
 本目录是《绝缘卫士_技术路线.md》的实现落点。目标不是「跑一个数字」，而是把
 **视觉检测 → 缺陷定位 → 巡检任务调度 → 平滑路径规划 → 局部避障** 这条链路

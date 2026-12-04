@@ -815,3 +815,10 @@ git ls-remote origin refs/heads/main   # 期望与 git rev-parse HEAD 一致
 - 通过主流程重新读取四段录像，使用既定起点和终点人工框作为检测输入，中间帧只提供图像。冻结标注的 52 个身份判定逐项复现，三段独立视频可见目标为 33/34。Boardman 勘误版的 9 个终点另行重放并全部跟对。Aérovue 的同一裁剪离画事件仍为可见 7/7、离画拒绝 3/3。[逐终点对照](../.tmp_stage4/pipeline_visual_01/replay.json)
 - 使用已有 `real_ca_v8n/weights/best.pt` 在 GPU 上检测 FBID 测试集的首张图片及其平移副本，两帧均检出两个目标，两个身份均延续并写入台账。这是检测器到台账的接口检查。整段实拍视频的逐帧 YOLO 身份精度、实时延迟和对复检任务的影响仍待独立评测。[检测事件台账](../.tmp_stage4/pipeline_visual_01/real_ledger.jsonl)
 - 完整测试 105 通过、1 个预期跳过。默认无噪声仿真 910 步，完成 7 个任务，待办 0，碰撞 0。[pytest 日志](../.tmp_stage4/pipeline_visual_01/pytest-final.txt) · [仿真摘要](../.tmp_stage4/pipeline_visual_01/demo/benchmarks/pipeline_20261203.json)
+
+### 2026-12-04 — NO-GO 主线收尾与证据封存
+
+- 第五阶段 B4 未达到冻结验收。Holm 校正后主比较均未达到预设显著性标准，高误差下未建立相对 B1 的真实复检完成率非劣效。确认与建单签名一致，幽灵任务差异主要出现在派工入口。收益排序与最近目标、最小新增路径高度重合。30 秒全局上限使总时间失去区分度，大标定偏差的真实来源定位超差须与纯背景幽灵分离报告。[负结果](insulator_guardian/STAGE5_NEGATIVE_RESULTS.md)
+- 两个单因素开发臂均未通过门槛。正式校准器仍缺失，三个划分均为 `data_gap`。早期身份跟踪和实拍缓存回放属历史工程证据，本主线仍缺真实缺陷跨帧标注验证及真机闭环证据。[研究状态](insulator_guardian/PROJECT_RESEARCH_STATUS.md) · [证据矩阵](insulator_guardian/RESEARCH_EVIDENCE_MATRIX.md)
+- 正式 2,688 次运行和第六阶段 108 次开发验证保持原路径。第五、六阶段目录作为只读档案访问，未更改目录权限。默认仍为 `legacy_k_confirm`＋`fifo`。实验脚本、失败日志和回归测试继续保留。[复用入口](insulator_guardian/REUSABLE_ASSETS.md) · [NO-GO 收尾与恢复](insulator_guardian/NO_GO_CLOSURE.md) · [校验与测试记录](results/research_closure_no_go/archive_verification.json)
+- **冻结状态：`FROZEN_NO_GO`** — 已完成只读档案核验、冻结清单生成与本地快照标记，详见 [FROZEN_STATE.md](insulator_guardian/FROZEN_STATE.md)。
