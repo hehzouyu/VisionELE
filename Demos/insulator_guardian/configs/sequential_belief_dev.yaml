@@ -1,0 +1,125 @@
+version: sequential_belief_dev_v1
+output_dir: ../results/sequential_belief_dev
+development_seeds: [71, 83]
+truth_match_radius_m: 0.72
+note: >
+  Development-only experimental config for target-level sequential belief and
+  expected-misjudgment-risk revisit. Simulation observation parameters are NOT
+  real calibrated probabilities. Formal 24-seed evaluation is prohibited until
+  GO criteria are verified.
+
+map:
+  shape: [16, 22]
+  resolution_m: 0.5
+  interior_obstacles: [[5, 7, 10, 12]]
+  initial_pose: [1.25, 1.25, 0.0]
+  inspection_points: [[4.25, 1.25], [8.75, 2.25], [8.75, 5.75]]
+
+mission:
+  dt_s: 0.25
+  max_steps: 120
+  first_frame: 2
+  observation_period_steps: 3
+  observation_frames: 18
+  dispatch_period_steps: 3
+  idle_grace_steps: 6
+  astar_connectivity: 4
+  robot_radius_m: 0.20
+  safety_margin_m: 0.10
+  v_max_mps: 1.05
+  w_max_radps: 1.7
+  goal_tolerance_m: 0.24
+
+# Frozen Stage 5 B3 / B4 baseline scheduler settings (unchanged)
+baseline_scheduler:
+  defect_confidence: 0.5
+  confirm_frames: 2
+  confirm_window: 12
+  confirm_radius: 0.85
+  dedupe_radius: 0.75
+  revisit_range: 1.0
+  view_angles: 8
+  max_queue: 30
+  target_lifecycle:
+    evidence_source: raw_confidence
+    association_radius_m: 0.85
+    association_gap_s: 2.25
+    evidence_window_s: 4.5
+    evidence_half_life_s: 3.0
+    candidate_min_evidence: 0.15
+    min_observation_confidence: 0.5
+    min_unique_frames: 3
+    confirm_evidence: 1.5
+    compatible_class_pairs: []
+    task_dedupe_radius_m: 0.75
+    task_timeout_s: 20.0
+  utility:
+    benefit_provider: raw_evidence_heuristic
+    lambda_path: 0.25
+    lambda_time: 0.15
+    lambda_collision: 0.0
+    require_positive: true
+    path_budget: 10.0
+    time_budget: 21.0
+    distance_normalization: 5.0
+    time_normalization: 10.0
+    max_candidates: 4
+    speed_fraction: 0.65
+    observation_duration: 0.25
+    rotation_duration: 0.0
+    risk_by_class: {1: 1.0, 2: 1.0}
+
+# Experimental SBR (Sequential Belief Revisit) nominal simulation parameters
+sbr_nominal:
+  sequential_belief:
+    association_radius_m: 1.25
+    mahalanobis_gate: 3.035
+    association_gap_s: 3.0
+    prior_exist_prob: 0.25
+    sim_p_detect_true: 0.77
+    sim_p_detect_false: 0.25
+    sim_score_true_mean: 0.78
+    sim_score_false_mean: 0.62
+    sim_score_std: 0.20
+    obs_position_sigma_m: 0.25
+    process_noise_var_per_s: 0.005
+    corr_time_scale_s: 2.25
+    corr_view_distance_m: 1.5
+    corr_view_angle_rad: 0.5
+    corr_spatial_overlap_m: 0.25
+    corr_discount_strength: 0.85
+    min_effective_weight: 0.12
+    enable_negative_updates: true
+    negative_update_weight: 0.65
+    confirm_prob_threshold: 0.60
+    reject_prob_threshold: 0.15
+    min_effective_observations: 1.45
+    evidence_window_s: 6.0
+    task_dedupe_radius_m: 0.75
+    task_timeout_s: 20.0
+  sequential_risk:
+    false_dispatch_cost: 1.0
+    missed_defect_cost: 2.0
+    localization_risk_cost: 0.8
+    localization_ref_std_m: 0.50
+    revisit_obs_cost: 0.05
+    revisit_p_detect_true: 0.92
+    revisit_p_detect_false: 0.08
+    revisit_loc_std_factor: 0.40
+    path_budget: 10.0
+    time_budget: 21.0
+    max_candidates: 4
+    observation_duration: 0.25
+    rotation_duration: 0.0
+    speed_fraction: 0.65
+
+# Parameter-mismatch stress variants (simulation sensitivity check)
+sbr_stress_variants:
+  SBR_mismatch_overconf:
+    sequential_belief: {sim_p_detect_true: 0.92, sim_p_detect_false: 0.10}
+  SBR_mismatch_underconf:
+    sequential_belief: {sim_p_detect_true: 0.62, sim_p_detect_false: 0.35}
+  SBR_mismatch_high_sigma:
+    sequential_belief: {obs_position_sigma_m: 0.45}
+  SBR_mismatch_weak_corr:
+    sequential_belief: {corr_discount_strength: 0.55}
