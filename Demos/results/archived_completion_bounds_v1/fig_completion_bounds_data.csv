@@ -1,0 +1,15 @@
+﻿scenario,solved_nonempty_pairs,total_pairs,independent,U,L
+calibration_large,2,24,2,2,0
+calibration_medium,20,24,60,60,21
+calibration_small,17,24,51,51,19
+confidence_high,19,24,57,57,23
+confidence_low,24,24,72,72,33
+consecutive_miss,24,24,72,72,19
+correlated_fp,19,24,57,57,26
+high_error,24,24,71,71,26
+independent_fp,19,24,57,57,29
+low_error,0,24,0,0,0
+medium_synthetic_error,18,24,54,54,26
+short_confirmation_window,21,24,63,63,26
+tight_path_budget,18,24,54,54,21
+wide_path_budget,20,24,60,60,26

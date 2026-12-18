@@ -42,6 +42,14 @@ class Detection:
     world_xy: tuple[float, float] | None = None
     world_xyz: tuple[float, float, float] | None = None
     visual_track_id: str | None = None
+    class_scores: dict[int, float] | None = None
+    logits: dict[int, float] | None = None
+    calibrated_probability: float | None = None
+    calibration_id: str | None = None
+    calibration_method: str | None = None
+    evidence_source: str = "raw_confidence"
+    calibration_dataset: str | None = None
+    calibrator_hash: str | None = None
 
     def __post_init__(self) -> None:
         self.class_id = int(self.class_id)
@@ -50,6 +58,15 @@ class Detection:
         self.confidence = float(self.confidence)
         if not 0.0 <= self.confidence <= 1.0:
             raise ValueError(f"confidence 必须在 [0, 1]，收到 {self.confidence}")
+        provenance = (self.calibration_id, self.calibration_method,
+                      self.calibration_dataset, self.calibrator_hash)
+        if self.calibrated_probability is None:
+            if any(value is not None for value in provenance) or self.evidence_source != "raw_confidence":
+                raise ValueError("calibration metadata requires a calibrated probability")
+        elif (not 0 <= self.calibrated_probability <= 1
+              or self.evidence_source != "calibrated_probability"
+              or not all(isinstance(value, str) and value for value in provenance)):
+            raise ValueError("a calibrated probability requires complete calibration provenance")
         self.bbox = _as_bbox(self.bbox)
         if self.bbox[2] < self.bbox[0] or self.bbox[3] < self.bbox[1]:
             raise ValueError(f"bbox 需要 x2>=x1 且 y2>=y1，收到 {self.bbox}")
@@ -59,6 +76,21 @@ class Detection:
             x, y, z = self.world_xyz
             self.world_xyz = (float(x), float(y), float(z))
             self.world_xy = self.world_xyz[:2]
+        for field_name in ("class_scores", "logits"):
+            values = getattr(self, field_name)
+            if values is not None:
+                scores = {int(key): float(value) for key, value in values.items()}
+                if not scores or not all(
+                    key in CLASS_NAMES and math.isfinite(value)
+                    and (field_name == "logits" or 0 <= value <= 1)
+                    for key, value in scores.items()
+                ):
+                    raise ValueError(f"非法 {field_name}")
+                setattr(self, field_name, scores)
+
+    @property
+    def raw_confidence(self) -> float:
+        return self.confidence
 
     # -- 便捷属性 ---------------------------------------------------------
     @property
@@ -84,6 +116,8 @@ class Detection:
         data = {
             "class_id": self.class_id,
             "confidence": self.confidence,
+            "raw_confidence": self.raw_confidence,
+            "evidence_source": self.evidence_source,
             "bbox": list(self.bbox),
             "world_xy": list(self.world_xy) if self.world_xy is not None else None,
         }
@@ -91,17 +125,37 @@ class Detection:
             data["world_xyz"] = list(self.world_xyz)
         if self.visual_track_id is not None:
             data["visual_track_id"] = self.visual_track_id
+        if self.class_scores is not None:
+            data["class_scores"] = {str(k): v for k, v in self.class_scores.items()}
+        if self.logits is not None:
+            data["logits"] = {str(k): v for k, v in self.logits.items()}
+        if self.calibrated_probability is not None:
+            data.update(
+                calibrated_probability=self.calibrated_probability, calibration_id=self.calibration_id,
+                calibration_method=self.calibration_method,
+                calibration_dataset=self.calibration_dataset, calibrator_hash=self.calibrator_hash,
+            )
         return data
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> "Detection":
+        if "raw_confidence" in data and "confidence" in data and data["raw_confidence"] != data["confidence"]:
+            raise ValueError("raw_confidence disagrees with legacy confidence")
         return cls(
             class_id=data["class_id"],
-            confidence=data["confidence"],
+            confidence=data["raw_confidence"] if "raw_confidence" in data else data["confidence"],
             bbox=tuple(data["bbox"]),
             world_xy=tuple(data["world_xy"]) if data.get("world_xy") is not None else None,
             world_xyz=tuple(data["world_xyz"]) if data.get("world_xyz") is not None else None,
             visual_track_id=data.get("visual_track_id"),
+            class_scores=data.get("class_scores"),
+            logits=data.get("logits"),
+            calibrated_probability=data.get("calibrated_probability"),
+            calibration_id=data.get("calibration_id"),
+            calibration_method=data.get("calibration_method"),
+            evidence_source=data.get("evidence_source", "raw_confidence"),
+            calibration_dataset=data.get("calibration_dataset"),
+            calibrator_hash=data.get("calibrator_hash"),
         )
 
 
@@ -111,8 +165,9 @@ class DetectionEvent:
 
     event_id: str = field(default_factory=lambda: new_id())
     frame_id: int = 0
-    timestamp: str = field(default_factory=iso_now)
+    timestamp: str | None = field(default_factory=iso_now)
     detections: list[Detection] = field(default_factory=list)
+    timestamp_s: float | None = None
 
     def add(self, detection: Detection) -> "DetectionEvent":
         self.detections.append(detection)
@@ -126,12 +181,15 @@ class DetectionEvent:
         return any(d.is_defect for d in self.detections)
 
     def to_dict(self) -> dict[str, Any]:
-        return {
+        data = {
             "event_id": self.event_id,
             "frame_id": self.frame_id,
             "timestamp": self.timestamp,
             "detections": [d.to_dict() for d in self.detections],
         }
+        if self.timestamp_s is not None:
+            data["timestamp_s"] = self.timestamp_s
+        return data
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> "DetectionEvent":
@@ -140,6 +198,7 @@ class DetectionEvent:
             frame_id=int(data["frame_id"]),
             timestamp=data["timestamp"],
             detections=[Detection.from_dict(d) for d in data.get("detections", [])],
+            timestamp_s=data.get("timestamp_s"),
         )
 
     def to_json(self, indent: int | None = None) -> str:
@@ -158,6 +217,7 @@ class TaskPoint:
     y: float
     yaw: float = 0.0
     reason: str = "inspection"   # inspection / defect_revisit
+    task_id: str | None = None
 
     def __post_init__(self) -> None:
         self.x = float(self.x)
@@ -174,12 +234,15 @@ class TaskPoint:
         return math.hypot(self.x - float(xy[0]), self.y - float(xy[1]))
 
     def to_dict(self) -> dict[str, Any]:
-        return {"x": self.x, "y": self.y, "yaw": self.yaw, "reason": self.reason}
+        data = {"x": self.x, "y": self.y, "yaw": self.yaw, "reason": self.reason}
+        if self.task_id is not None:
+            data["task_id"] = self.task_id
+        return data
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> "TaskPoint":
         return cls(x=data["x"], y=data["y"], yaw=data.get("yaw", 0.0),
-                   reason=data.get("reason", "inspection"))
+                   reason=data.get("reason", "inspection"), task_id=data.get("task_id"))
 
 
 @dataclass(eq=True)

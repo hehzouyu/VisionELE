@@ -1,0 +1,428 @@
+{
+  "dev1_correlated_bg_fp": {
+    "B3": {
+      "runs": 2,
+      "true_revisit_completed_mean": 1.0,
+      "true_revisit_rate_mean": 0.5,
+      "ghost_created_mean": 1.0,
+      "ghost_started_mean": 0.5,
+      "ghost_completed_mean": 0.5,
+      "true_source_loc_exceeded_created_mean": 0.0,
+      "true_source_loc_exceeded_completed_mean": 0.0,
+      "pure_bg_ghost_created_mean": 1.0,
+      "pure_bg_ghost_started_mean": 0.5,
+      "pure_bg_ghost_completed_mean": 0.5,
+      "added_path_m_mean": 8.396,
+      "mean_loc_error_m": 0.0592,
+      "realized_misjudgment_risk_mean": 2.5,
+      "first_dispatched_origins": [
+        "object-1",
+        "object-0"
+      ]
+    },
+    "B4": {
+      "runs": 2,
+      "true_revisit_completed_mean": 1.5,
+      "true_revisit_rate_mean": 0.75,
+      "ghost_created_mean": 1.0,
+      "ghost_started_mean": 0.0,
+      "ghost_completed_mean": 0.0,
+      "true_source_loc_exceeded_created_mean": 0.0,
+      "true_source_loc_exceeded_completed_mean": 0.0,
+      "pure_bg_ghost_created_mean": 1.0,
+      "pure_bg_ghost_started_mean": 0.0,
+      "pure_bg_ghost_completed_mean": 0.0,
+      "added_path_m_mean": 5.836,
+      "mean_loc_error_m": 0.0592,
+      "realized_misjudgment_risk_mean": 1.0,
+      "first_dispatched_origins": [
+        "object-1",
+        "object-0"
+      ]
+    },
+    "SBR_nominal": {
+      "runs": 2,
+      "true_revisit_completed_mean": 1.0,
+      "true_revisit_rate_mean": 0.5,
+      "ghost_created_mean": 1.0,
+      "ghost_started_mean": 0.0,
+      "ghost_completed_mean": 0.0,
+      "true_source_loc_exceeded_created_mean": 0.0,
+      "true_source_loc_exceeded_completed_mean": 0.0,
+      "pure_bg_ghost_created_mean": 1.0,
+      "pure_bg_ghost_started_mean": 0.0,
+      "pure_bg_ghost_completed_mean": 0.0,
+      "added_path_m_mean": 7.087,
+      "mean_loc_error_m": 0.0992,
+      "realized_misjudgment_risk_mean": 2.0,
+      "first_dispatched_origins": [
+        "object-1",
+        "object-1"
+      ]
+    },
+    "SBR_mismatch_overconf": {
+      "runs": 2,
+      "true_revisit_completed_mean": 1.0,
+      "true_revisit_rate_mean": 0.5,
+      "ghost_created_mean": 1.0,
+      "ghost_started_mean": 0.0,
+      "ghost_completed_mean": 0.0,
+      "true_source_loc_exceeded_created_mean": 0.0,
+      "true_source_loc_exceeded_completed_mean": 0.0,
+      "pure_bg_ghost_created_mean": 1.0,
+      "pure_bg_ghost_started_mean": 0.0,
+      "pure_bg_ghost_completed_mean": 0.0,
+      "added_path_m_mean": 7.087,
+      "mean_loc_error_m": 0.0992,
+      "realized_misjudgment_risk_mean": 2.0,
+      "first_dispatched_origins": [
+        "object-1",
+        "object-1"
+      ]
+    },
+    "SBR_mismatch_underconf": {
+      "runs": 2,
+      "true_revisit_completed_mean": 2.0,
+      "true_revisit_rate_mean": 1.0,
+      "ghost_created_mean": 0.0,
+      "ghost_started_mean": 0.0,
+      "ghost_completed_mean": 0.0,
+      "true_source_loc_exceeded_created_mean": 0.0,
+      "true_source_loc_exceeded_completed_mean": 0.0,
+      "pure_bg_ghost_created_mean": 0.0,
+      "pure_bg_ghost_started_mean": 0.0,
+      "pure_bg_ghost_completed_mean": 0.0,
+      "added_path_m_mean": 6.272,
+      "mean_loc_error_m": 0.0627,
+      "realized_misjudgment_risk_mean": 0.0,
+      "first_dispatched_origins": [
+        "object-0",
+        "object-0"
+      ]
+    },
+    "SBR_mismatch_high_sigma": {
+      "runs": 2,
+      "true_revisit_completed_mean": 1.0,
+      "true_revisit_rate_mean": 0.5,
+      "ghost_created_mean": 1.0,
+      "ghost_started_mean": 0.0,
+      "ghost_completed_mean": 0.0,
+      "true_source_loc_exceeded_created_mean": 0.0,
+      "true_source_loc_exceeded_completed_mean": 0.0,
+      "pure_bg_ghost_created_mean": 1.0,
+      "pure_bg_ghost_started_mean": 0.0,
+      "pure_bg_ghost_completed_mean": 0.0,
+      "added_path_m_mean": 7.07,
+      "mean_loc_error_m": 0.1008,
+      "realized_misjudgment_risk_mean": 2.0,
+      "first_dispatched_origins": [
+        "object-1",
+        "object-1"
+      ]
+    },
+    "SBR_mismatch_weak_corr": {
+      "runs": 2,
+      "true_revisit_completed_mean": 0.5,
+      "true_revisit_rate_mean": 0.25,
+      "ghost_created_mean": 1.0,
+      "ghost_started_mean": 0.5,
+      "ghost_completed_mean": 0.5,
+      "true_source_loc_exceeded_created_mean": 0.0,
+      "true_source_loc_exceeded_completed_mean": 0.0,
+      "pure_bg_ghost_created_mean": 1.0,
+      "pure_bg_ghost_started_mean": 0.5,
+      "pure_bg_ghost_completed_mean": 0.5,
+      "added_path_m_mean": 8.425,
+      "mean_loc_error_m": 0.0876,
+      "realized_misjudgment_risk_mean": 3.5,
+      "first_dispatched_origins": [
+        "object-1",
+        "bg_fp-0"
+      ]
+    }
+  },
+  "dev2_loc_error_boundary": {
+    "B3": {
+      "runs": 2,
+      "true_revisit_completed_mean": 0.0,
+      "true_revisit_rate_mean": 0.0,
+      "ghost_created_mean": 3.0,
+      "ghost_started_mean": 2.0,
+      "ghost_completed_mean": 1.5,
+      "true_source_loc_exceeded_created_mean": 2.0,
+      "true_source_loc_exceeded_completed_mean": 1.0,
+      "pure_bg_ghost_created_mean": 1.0,
+      "pure_bg_ghost_started_mean": 1.0,
+      "pure_bg_ghost_completed_mean": 0.5,
+      "added_path_m_mean": 5.981,
+      "mean_loc_error_m": 0.8295,
+      "realized_misjudgment_risk_mean": 5.0,
+      "first_dispatched_origins": [
+        "object-0",
+        "object-0"
+      ]
+    },
+    "B4": {
+      "runs": 2,
+      "true_revisit_completed_mean": 0.0,
+      "true_revisit_rate_mean": 0.0,
+      "ghost_created_mean": 3.0,
+      "ghost_started_mean": 1.5,
+      "ghost_completed_mean": 1.0,
+      "true_source_loc_exceeded_created_mean": 2.0,
+      "true_source_loc_exceeded_completed_mean": 1.0,
+      "pure_bg_ghost_created_mean": 1.0,
+      "pure_bg_ghost_started_mean": 0.5,
+      "pure_bg_ghost_completed_mean": 0.0,
+      "added_path_m_mean": 3.16,
+      "mean_loc_error_m": 0.8295,
+      "realized_misjudgment_risk_mean": 4.5,
+      "first_dispatched_origins": [
+        "object-0",
+        "object-0"
+      ]
+    },
+    "SBR_nominal": {
+      "runs": 2,
+      "true_revisit_completed_mean": 0.0,
+      "true_revisit_rate_mean": 0.0,
+      "ghost_created_mean": 3.0,
+      "ghost_started_mean": 1.5,
+      "ghost_completed_mean": 0.5,
+      "true_source_loc_exceeded_created_mean": 2.0,
+      "true_source_loc_exceeded_completed_mean": 0.5,
+      "pure_bg_ghost_created_mean": 1.0,
+      "pure_bg_ghost_started_mean": 0.0,
+      "pure_bg_ghost_completed_mean": 0.0,
+      "added_path_m_mean": 9.063,
+      "mean_loc_error_m": 0.8318,
+      "realized_misjudgment_risk_mean": 4.0,
+      "first_dispatched_origins": [
+        "object-1",
+        "object-0"
+      ]
+    },
+    "SBR_mismatch_overconf": {
+      "runs": 2,
+      "true_revisit_completed_mean": 0.0,
+      "true_revisit_rate_mean": 0.0,
+      "ghost_created_mean": 3.0,
+      "ghost_started_mean": 2.0,
+      "ghost_completed_mean": 1.0,
+      "true_source_loc_exceeded_created_mean": 2.0,
+      "true_source_loc_exceeded_completed_mean": 1.0,
+      "pure_bg_ghost_created_mean": 1.0,
+      "pure_bg_ghost_started_mean": 0.0,
+      "pure_bg_ghost_completed_mean": 0.0,
+      "added_path_m_mean": 6.396,
+      "mean_loc_error_m": 0.8318,
+      "realized_misjudgment_risk_mean": 4.0,
+      "first_dispatched_origins": [
+        "object-0",
+        "object-0"
+      ]
+    },
+    "SBR_mismatch_underconf": {
+      "runs": 2,
+      "true_revisit_completed_mean": 0.0,
+      "true_revisit_rate_mean": 0.0,
+      "ghost_created_mean": 2.0,
+      "ghost_started_mean": 2.0,
+      "ghost_completed_mean": 0.5,
+      "true_source_loc_exceeded_created_mean": 2.0,
+      "true_source_loc_exceeded_completed_mean": 0.5,
+      "pure_bg_ghost_created_mean": 0.0,
+      "pure_bg_ghost_started_mean": 0.0,
+      "pure_bg_ghost_completed_mean": 0.0,
+      "added_path_m_mean": 8.791,
+      "mean_loc_error_m": 0.8312,
+      "realized_misjudgment_risk_mean": 4.0,
+      "first_dispatched_origins": [
+        "object-1",
+        "object-0"
+      ]
+    },
+    "SBR_mismatch_high_sigma": {
+      "runs": 2,
+      "true_revisit_completed_mean": 0.0,
+      "true_revisit_rate_mean": 0.0,
+      "ghost_created_mean": 3.0,
+      "ghost_started_mean": 1.5,
+      "ghost_completed_mean": 0.5,
+      "true_source_loc_exceeded_created_mean": 2.0,
+      "true_source_loc_exceeded_completed_mean": 0.5,
+      "pure_bg_ghost_created_mean": 1.0,
+      "pure_bg_ghost_started_mean": 0.0,
+      "pure_bg_ghost_completed_mean": 0.0,
+      "added_path_m_mean": 9.541,
+      "mean_loc_error_m": 0.8326,
+      "realized_misjudgment_risk_mean": 4.0,
+      "first_dispatched_origins": [
+        "object-1",
+        "object-0"
+      ]
+    },
+    "SBR_mismatch_weak_corr": {
+      "runs": 2,
+      "true_revisit_completed_mean": 0.0,
+      "true_revisit_rate_mean": 0.0,
+      "ghost_created_mean": 3.0,
+      "ghost_started_mean": 1.5,
+      "ghost_completed_mean": 0.5,
+      "true_source_loc_exceeded_created_mean": 2.0,
+      "true_source_loc_exceeded_completed_mean": 0.5,
+      "pure_bg_ghost_created_mean": 1.0,
+      "pure_bg_ghost_started_mean": 0.0,
+      "pure_bg_ghost_completed_mean": 0.0,
+      "added_path_m_mean": 9.429,
+      "mean_loc_error_m": 0.8378,
+      "realized_misjudgment_risk_mean": 4.0,
+      "first_dispatched_origins": [
+        "object-1",
+        "object-0"
+      ]
+    }
+  },
+  "dev3_equal_dist_obs_quality": {
+    "B3": {
+      "runs": 2,
+      "true_revisit_completed_mean": 1.0,
+      "true_revisit_rate_mean": 0.5,
+      "ghost_created_mean": 0.0,
+      "ghost_started_mean": 0.0,
+      "ghost_completed_mean": 0.0,
+      "true_source_loc_exceeded_created_mean": 0.0,
+      "true_source_loc_exceeded_completed_mean": 0.0,
+      "pure_bg_ghost_created_mean": 0.0,
+      "pure_bg_ghost_started_mean": 0.0,
+      "pure_bg_ghost_completed_mean": 0.0,
+      "added_path_m_mean": 3.377,
+      "mean_loc_error_m": 0.0805,
+      "realized_misjudgment_risk_mean": 2.0,
+      "first_dispatched_origins": [
+        "object-1",
+        "object-1"
+      ]
+    },
+    "B4": {
+      "runs": 2,
+      "true_revisit_completed_mean": 1.0,
+      "true_revisit_rate_mean": 0.5,
+      "ghost_created_mean": 0.0,
+      "ghost_started_mean": 0.0,
+      "ghost_completed_mean": 0.0,
+      "true_source_loc_exceeded_created_mean": 0.0,
+      "true_source_loc_exceeded_completed_mean": 0.0,
+      "pure_bg_ghost_created_mean": 0.0,
+      "pure_bg_ghost_started_mean": 0.0,
+      "pure_bg_ghost_completed_mean": 0.0,
+      "added_path_m_mean": 1.932,
+      "mean_loc_error_m": 0.0805,
+      "realized_misjudgment_risk_mean": 2.0,
+      "first_dispatched_origins": [
+        "object-0",
+        "object-0"
+      ]
+    },
+    "SBR_nominal": {
+      "runs": 2,
+      "true_revisit_completed_mean": 1.0,
+      "true_revisit_rate_mean": 0.5,
+      "ghost_created_mean": 0.0,
+      "ghost_started_mean": 0.0,
+      "ghost_completed_mean": 0.0,
+      "true_source_loc_exceeded_created_mean": 0.0,
+      "true_source_loc_exceeded_completed_mean": 0.0,
+      "pure_bg_ghost_created_mean": 0.0,
+      "pure_bg_ghost_started_mean": 0.0,
+      "pure_bg_ghost_completed_mean": 0.0,
+      "added_path_m_mean": 1.562,
+      "mean_loc_error_m": 0.0921,
+      "realized_misjudgment_risk_mean": 2.0,
+      "first_dispatched_origins": [
+        "object-1",
+        "object-1"
+      ]
+    },
+    "SBR_mismatch_overconf": {
+      "runs": 2,
+      "true_revisit_completed_mean": 1.0,
+      "true_revisit_rate_mean": 0.5,
+      "ghost_created_mean": 0.0,
+      "ghost_started_mean": 0.0,
+      "ghost_completed_mean": 0.0,
+      "true_source_loc_exceeded_created_mean": 0.0,
+      "true_source_loc_exceeded_completed_mean": 0.0,
+      "pure_bg_ghost_created_mean": 0.0,
+      "pure_bg_ghost_started_mean": 0.0,
+      "pure_bg_ghost_completed_mean": 0.0,
+      "added_path_m_mean": 1.934,
+      "mean_loc_error_m": 0.0921,
+      "realized_misjudgment_risk_mean": 2.0,
+      "first_dispatched_origins": [
+        "object-1",
+        "object-0"
+      ]
+    },
+    "SBR_mismatch_underconf": {
+      "runs": 2,
+      "true_revisit_completed_mean": 1.0,
+      "true_revisit_rate_mean": 0.5,
+      "ghost_created_mean": 0.0,
+      "ghost_started_mean": 0.0,
+      "ghost_completed_mean": 0.0,
+      "true_source_loc_exceeded_created_mean": 0.0,
+      "true_source_loc_exceeded_completed_mean": 0.0,
+      "pure_bg_ghost_created_mean": 0.0,
+      "pure_bg_ghost_started_mean": 0.0,
+      "pure_bg_ghost_completed_mean": 0.0,
+      "added_path_m_mean": 3.837,
+      "mean_loc_error_m": 0.0576,
+      "realized_misjudgment_risk_mean": 2.0,
+      "first_dispatched_origins": [
+        "object-0",
+        "object-0"
+      ]
+    },
+    "SBR_mismatch_high_sigma": {
+      "runs": 2,
+      "true_revisit_completed_mean": 1.0,
+      "true_revisit_rate_mean": 0.5,
+      "ghost_created_mean": 0.0,
+      "ghost_started_mean": 0.0,
+      "ghost_completed_mean": 0.0,
+      "true_source_loc_exceeded_created_mean": 0.0,
+      "true_source_loc_exceeded_completed_mean": 0.0,
+      "pure_bg_ghost_created_mean": 0.0,
+      "pure_bg_ghost_started_mean": 0.0,
+      "pure_bg_ghost_completed_mean": 0.0,
+      "added_path_m_mean": 1.563,
+      "mean_loc_error_m": 0.093,
+      "realized_misjudgment_risk_mean": 2.0,
+      "first_dispatched_origins": [
+        "object-1",
+        "object-1"
+      ]
+    },
+    "SBR_mismatch_weak_corr": {
+      "runs": 2,
+      "true_revisit_completed_mean": 1.0,
+      "true_revisit_rate_mean": 0.5,
+      "ghost_created_mean": 0.0,
+      "ghost_started_mean": 0.0,
+      "ghost_completed_mean": 0.0,
+      "true_source_loc_exceeded_created_mean": 0.0,
+      "true_source_loc_exceeded_completed_mean": 0.0,
+      "pure_bg_ghost_created_mean": 0.0,
+      "pure_bg_ghost_started_mean": 0.0,
+      "pure_bg_ghost_completed_mean": 0.0,
+      "added_path_m_mean": 2.331,
+      "mean_loc_error_m": 0.0983,
+      "realized_misjudgment_risk_mean": 2.0,
+      "first_dispatched_origins": [
+        "object-1",
+        "object-1"
+      ]
+    }
+  }
+}

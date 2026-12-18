@@ -1,0 +1,506 @@
+% !TEX program = xelatex
+% 编译：xelatex 跑两遍（中文需要 ctex + 系统字体，勿用 pdflatex）
+\documentclass[UTF8,a4paper,11pt]{ctexart}
+
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\hypersetup{colorlinks=true, linkcolor=black, urlcolor=blue!55!black}
+\newcommand{\code}[1]{\texttt{#1}}
+\setlist{itemsep=2pt, topsep=3pt, parsep=0pt}
+\renewcommand{\arraystretch}{1.25}
+
+\title{\textbf{绝缘卫士 Insulator Guardian}\\[4pt]
+\large 代码结构、工作目标与工程现状分析}
+\author{仓库位置：\texttt{E:\textbackslash 创新创业\textbackslash Demos}}
+\date{2026 年 11 月 4 日}
+
+\begin{document}
+\maketitle
+
+\begin{quote}
+\itshape
+一句话结论：这是一个\textbf{工程纪律明显强于算法产出}的项目。链路（检测 \(\rightarrow\) 定位 \(\rightarrow\) 调度 \(\rightarrow\) 规划 \(\rightarrow\) 避障）已经端到端跑通且可复现，
+但所有"结构侧改进"（CA 注意力、RFA、分辨率、容量）在真实数据上都落在 seed 噪声内，唯一稳定的增益来自\textbf{数据侧混合增广}；
+项目当前的真实短板不是模型结构，而是\textbf{没有真机与现场数据}、以及\textbf{检测端误检抑制尚未实现}。
+\end{quote}
+
+\tableofcontents
+\newpage
+
+%=====================================================================
+\section{工作目标：这个仓库想解决什么}
+%=====================================================================
+
+\subsection{命题}
+变电站绝缘子的闪络（flashover）与破损（broken）需要人工登高巡检，成本高、风险大。
+项目要做的是：让一台移动机器人\textbf{自主沿走廊巡检 \(\rightarrow\) 在图像里发现缺陷 \(\rightarrow\) 回到缺陷处做近距离复检}，
+即把"视觉识别"与"移动决策"缝成一条闭环，而不是只交一个 mAP 数字。
+
+\subsection{目标被拆成三层（这也决定了代码的形状）}
+\begin{enumerate}[label=(\arabic*)]
+  \item \textbf{算法验证层}：CA-YOLO 检测器在真实巡检照片上能不能用？注意力模块到底有没有增益？
+  \item \textbf{系统集成层}：检测事件能不能稳定地变成"任务 \(\rightarrow\) 路径 \(\rightarrow\) 速度指令"，
+        并在有障碍的地图里不撞墙地做完 7 个点位？
+  \item \textbf{工程交付层}：每一步都有日志、指标与配置快照，任何人一条命令能复现同一组数字。
+\end{enumerate}
+
+第三层是这个仓库最鲜明的特征。README 开篇写得很明确：目标不是"跑一个数字"，而是
+"可跑通、可复现、口径写清楚"。这可从两处细节看出：
+\begin{itemize}
+  \item 所有可调参数收进 \code{configs/} 三个 yaml，代码里不写死超参；
+  \item \code{results/README.md} 规定"只放代码跑出来的东西，不放手工填写的数字"，文件名带日期。
+\end{itemize}
+
+\subsection{目标对照落点}
+文档构想的 1.2--1.5 章与代码的映射关系（README 第 7 节）已经被显式登记：
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+文档章节 & 代码落点 \\
+\midrule
+1.2 视觉检测（CA-YOLO） & \code{src/vision/attention.py}, \code{detector.py}, \code{train.py} \\
+1.3.1 频域增强 & \code{src/enhanced/freq.py} \\
+1.3.2 图学习 & \code{src/enhanced/graph.py} \\
+1.3.4 小样本生成 & \code{src/enhanced/cdcgan.py} \\
+1.3.5 元迁移 & \code{src/enhanced/cdmth.py} \\
+1.4 路径规划与避障 & \code{src/decision/astar.py}, \code{dwa.py}, \code{planner.py} \\
+1.5 巡检调度 & \code{src/decision/scheduler.py}, \code{src/integration/pipeline.py} \\
+仿真验证闭环 & \code{src/integration/scene.py}, \code{sim\_detector.py}, \code{pipeline.py} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+值得注意的是：1.3 节的四个"进阶模块"没有硬凹结论，而是做成\textbf{可单测的骨架}、
+默认 \code{enabled: false}，只做了模块级实验并如实记录负结果（见 \S\ref{sec:enhanced}）。
+
+%=====================================================================
+\section{仓库布局：三块彼此隔离的区域}
+%=====================================================================
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}p{4.3cm}p{3.6cm}p{7.3cm}@{}}
+\toprule
+路径 & 角色 & 内容与约束 \\
+\midrule
+\code{insulator\_guardian/} & 工程主体 & \code{src/} 29 个 Python 模块、\code{scripts/} 21 个命令行入口、\code{tests/} 13 个测试模块、\code{configs/} 3 个 yaml \\
+\code{results/} & 代码产物 & 图 / 基准表 / 缺陷台账 / 训练 run（含 \code{best.pt}），全部由脚本生成 \\
+\code{训练样本/} & 数据 & FBID（1600 张真实巡检图）、DEG（人工退化集）、CPLID / IDD（跨域对照） \\
+\code{docs/} & 外部对照 & \code{参考项目对照\_CACS-YOLO\_FINet.md}：三份同类开源实现的挂法对比 \\
+\code{demo\_guardian/} & 演示壳 & \code{nav\_demo.py} + 两个 bat，脱离项目依赖单独演示导航 \\
+\code{WORKLOG.md} & 决策日志 & 614 行，按时间倒序记录每次实验的动机、数字、坑和下一步 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+这个划分本身就是工程判断：\textbf{代码、产物、数据三者互不污染}。
+\code{.*.pt} 与 \code{训练样本/} 都不进 git（\code{.gitignore} 曾因 cp936 乱码失效，已重写为 UTF-8），
+所以仓库里留下的是"能重跑出这些产物"的代码与口径，而不是几十 MB 的权重。
+
+%=====================================================================
+\section{代码结构}
+%=====================================================================
+
+\subsection{分层与依赖方向}
+\texttt{src/} 分成五个包，依赖关系是单向的，没有环：
+
+\begin{center}
+\small
+\texttt{utils}
+\(\;\rightarrow\;\) \texttt{vision} \quad
+\texttt{decision} \(\;\rightarrow\;\) \texttt{integration} \quad
+\texttt{enhanced}（旁支，仅依赖 \texttt{utils}）
+\end{center}
+
+关键设计是 \texttt{integration} 作为\textbf{唯一接缝}：\texttt{vision} 和 \texttt{decision} 互不 import，
+只通过 \texttt{integration.schema} 里的四个数据结构通信。因此视觉线可以在没有 torch 的机器上单独测，
+决策线也可以用几何投影的"假检测器"单独跑闭环。
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}p{2.5cm}p{2.6cm}p{10cm}@{}}
+\toprule
+包 & 文件数 & 职责 \\
+\midrule
+\code{utils} & 4 & 配置加载（\code{cfg\_get}/\code{resolve\_path}）、IO（JSONL 追加、百分位、时间戳）、日志 \\
+\code{vision} & 7 & \code{attention}（CoordAtt 注入）、\code{rfa}（感受野聚合）、\code{dataset}、\code{detector}（Ultralytics 封装，延迟导入）、\code{train}、\code{viz} \\
+\code{decision} & 6 & \code{map}（栅格/膨胀/距离场）、\code{astar}（8 邻域+转向惩罚+平滑）、\code{dwa}、\code{planner}（全局+局部+恢复行为）、\code{scheduler} \\
+\code{integration} & 6 & \code{schema}（四个数据结构）、\code{coords}（针孔模型反投影）、\code{scene}（12\(\times\)8 m 走廊+7 个真值点）、\code{sim\_detector}、\code{pipeline} \\
+\code{enhanced} & 5 & \code{freq}（CWT/VMD+SE）、\code{graph}（MSA-GCN）、\code{cdmth}（原型网络元迁移）、\code{cdcgan} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{数据结构契约（\code{schema.py}）}
+口径在文件头写死，改动需同步三个 config：
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}p{3.6cm}p{11cm}@{}}
+\toprule
+结构 & 字段与口径 \\
+\midrule
+\code{Detection} & \code{class\_id}（0=normal/1=flashover/2=broken）、\code{confidence} \(\in[0,1]\)、\code{bbox}（像素 \code{x1,y1,x2,y2}）、\code{world\_xy}（由 \code{coords} 填） \\
+\code{DetectionEvent} & 一帧的全部检测 + 位姿 + 帧号 + 时间戳 \\
+\code{TaskPoint} & 任务点（常规巡检 / 缺陷复检两类），含目标位姿与关联缺陷坐标 \\
+\code{VelocityCommand} & 线速度 + 角速度 + \code{stop}，ROS2 与串口都能直接接 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+四个结构都实现 \code{to\_dict}/\code{from\_dict}/\code{to\_json}/\code{from\_json}，
+单测里断言"往返不丢字段"。构造函数做真校验：非法 \code{class\_id}、越界置信度、反向 bbox 都直接抛异常。
+这是\textbf{信任边界该有的校验}，不是样板代码。
+
+\subsection{单拍闭环（\code{pipeline.py}）}
+每次 \code{tick} 的执行顺序固定，检测与决策的耗时分别记账：
+
+\begin{verbatim}
+tick():
+  1. task = scheduler.next_task()          # 缺陷复检优先，其次常规巡检点
+  2. cmd  = planner.step(pose, task)       # A* 全局 + DWA 局部，必要时重规划
+  3. robot.apply(cmd, dt)                  # 差速运动学积分
+  4. frame = shoot(pose)                   # 在位姿处"拍"一帧
+  5. dets  = detector(frame)               # SimulatedDetector 或 YOLO
+  6. fill_world_xy(dets, pose, camera)     # 像素 -> 地面坐标
+  7. scheduler.submit(DetectionEvent)      # 可能生成新的复检任务
+  8. 到点则 complete(task)，写 defect_ledger.jsonl
+\end{verbatim}
+
+第 3 步在检测之前，第 4 步用新位姿拍照——顺序错了会导致检测框与位姿错位，
+单测 \code{test\_pipeline.py} 用 120 拍断言"每步机器人都落在原始地图的可通行格里"。
+
+\subsection{几何链：像素到地面}
+\code{coords.py} 用单目针孔模型把检测框几何中心（\code{det.center}）反投影到地面 \(z=0\)。
+这不是"图像识别"，而是\textbf{几何假设}：缺陷落点在地面上。仿真阶段成立，实机需要标定或测距。
+这条假设的边界被专门量化过（见 \S\ref{sec:calib}）：可视带只有 1.19--3.99 m，
+\code{pipeline.yaml} 里 \code{max\_range\_m: 6.0} 有一半用不上——4 m 外的框投不到地面，调度器直接丢弃。
+
+\subsection{一个值得记下的实现细节：双地图口径}
+\code{planner.py} 里有意思的一行是：
+
+\begin{verbatim}
+self.planning_map = gridmap.inflate(robot_radius + safety_margin)  # A* 用膨胀图
+self.dwa = DWAPlanner(self.planning_map, cfg)
+self.dwa.raw_map = gridmap                                        # 急停看真实墙距
+\end{verbatim}
+
+A* 在膨胀 0.4 m 的图上搜，保证路径留安全间隙；DWA 的急停判定必须看\textbf{原始地图}，
+否则离墙 0.3 m 就会误判 \code{obstacle\_too\_close} 而卡死。README 把这条列为"实测踩过的坑"。
+同类"踩坑 \(\rightarrow\) 口径"的记录还有 13 条（README 第 2 节），这是这个仓库最有价值的部分之一。
+
+%=====================================================================
+\section{工程现状}
+%=====================================================================
+
+\subsection{可运行性与测试}
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+项 & 状态 \\
+\midrule
+决策线依赖 & numpy / pyyaml / matplotlib / pillow，纯 Python，无 GPU 要求 \\
+视觉线依赖 & torch 2.9.1+cu126 / ultralytics 8.4.192，RTX 4090 Laptop 16 GB（装在 \code{../.venv}） \\
+单元与集成测试 & \textbf{82 passed, 5 skipped}（跳过的是 4 条 attention + 1 条 GAN 构建，本机 conda 无 torch） \\
+持续集成 & 无。测试靠手工 \code{pytest}，push 前自查 \\
+导出部署 & \code{vision.yaml} 里 ONNX/TensorRT 配置齐全，\textbf{但从未跑过导出} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+测试分三层：纯逻辑单测（数据结构、坐标、栅格、A* 最优性、DWA 采样、调度去重）、
+集成测试（场景 \(\rightarrow\) 闭环 120 拍 \(\rightarrow\) 台账）、增强模块（频域分支形状、kNN 图对称性、GCN 损失下降）。
+\textbf{没有 torch 也能跑 82 条}，这是刻意的：\code{attention.py}/\code{rfa.py}/\code{cdcgan.py} 全部延迟导入。
+
+\subsection{决策闭环基线（seed=7）}
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+指标 & 数值 \\
+\midrule
+闭环步数 & 789 / 3000（任务做完提前收工） \\
+完成任务 & 7（常规巡检 4 + 缺陷复检 3），待执行 0 \\
+碰撞 / 最小障碍间距 & 0 次 / 0.40 m \\
+轨迹长度 & 25.50 m \\
+单拍耗时 p95（检测 / 决策 / 循环） & 0.41 / 0.47 / 0.86 ms \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+50 张随机栅格图（障碍占比 0.12）的压力测试：\textbf{47/50 = 94\%} 到达，2 张碰撞、1 张超时，到达样本 188\(\pm\)64 步。
+这个 94\% 主要来自"三级恢复"：车后有 0.4 m 就倒一小步、否则原地转向、连续 10 拍几乎没挪窝则切纯跟踪。
+README 记录加了这一段后成功率从 52\% 到 94\%，这是整条决策线里\textbf{收益最大的一处工程改动}。
+
+\subsection{视觉线：真实数据上的真实水平}
+FBID 1600 张真实巡检照片（train 1280 / val 128 / test 320），yolov8n，60 epoch，两 seed 均值：
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+模型 & val mAP@0.5 & test mAP@0.5 & test mAP@0.5:0.95 \\
+\midrule
+yolov8n 基线 & 0.9137 & 0.9112 & 0.6086 \\
++ CoordAtt@SPPF & 0.9148 & 0.9100 & 0.6051 \\
+\midrule
+差值（CA \(-\) 基线） & \(+0.12\) pt & \(-0.12\) pt & — \\
+seed 间极差（同配置） & \multicolumn{3}{c}{0.48--0.49 pt} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{差值比 seed 噪声还小}。后续又换注入位置（backbone 9 层 C2f/SPPF 全挂，权重里核实到 9 个
+\code{CoordAttWrapper}、参数 3,172,745），在 batch 32/64/96 三档上重跑，结论仍是"落在噪声里，
+b32 上高 3.0 pt、b64/b96 反而低 2.4--2.5 pt"。于是项目做了一个克制但正确的决定：
+\textbf{把 CA 降级为"结构选项"，不再写成卖点}。
+
+逐类水平：normal 0.995、broken 0.90--0.95、\textbf{flashover 只有 0.80--0.84}（最长短板）。
+推理延迟（4090 / 640 / fp32）：mean 13.1 ms、p95 16.7 ms，\textbf{远低于 200 ms 的单帧预算}。
+
+\subsection{数据侧 vs 结构侧：项目最硬的一个结论}
+退化增广集（雾/运动模糊/离焦/暗光/雨痕，severity \(\in\{1,2,3\}\)）构造出三套训练集：
+S1 原始 1152、S2 仅退化 1152、S3 混合 2304；测试两套：干净（FBID test 320）与困难（同图退化版）。
+全部 60 epoch、batch 64、seed 0--2：
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+配方 & 干净 mAP50/95 & 困难 mAP50/95 & 干净 broken & 困难 broken \\
+\midrule
+S1 原始（3 seed 均值） & 0.910 / 0.603 & 0.746 / 0.480 & 0.902 & 0.674 \\
+S2 仅退化（2 seed） & 0.890 / 0.581 & 0.865 / 0.557 & 0.899 & 0.868 \\
+\textbf{S3 混合（2 seed）} & \textbf{0.922 / 0.606} & \textbf{0.887 / 0.579} & \textbf{0.927} & \textbf{0.897} \\
+S3 + RFA（单 seed） & 0.913 / 0.602 & 0.890 / 0.582 & 0.922 & 0.904 \\
+S1 @ imgsz 960 & \textbf{0.938} / 0.630 & 0.706 / 0.452 & 0.932 & 0.632 \\
+S3 + yolov8s & 0.911 / 0.612 & 0.888 / 0.586 & 0.927 & 0.925 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+三条可复现的判断：
+\begin{enumerate}[label=(\arabic*)]
+  \item \textbf{S3 混合增广是唯一"两个条件同时变好"的配方}：干净 +1.2 pt、困难 +14.1 pt，broken-困难 +22.3 pt。
+  \item \textbf{S2 是拿干净集换困难集}（干净 \(-2.0\)、flashover \(-5.7\)），只在"现场必然恶劣"时成立。
+  \item \textbf{结构侧全部无效}：RFA 在三种配方上都落在 seed 极差内；换 yolov8s 干净集 \(-1.1\) pt（2304 张图撑不起更大容量）；
+        分辨率只在清晰图上换精度（960 干净 +2.8、困难 \(-4.0\)）——因为人工退化本身抹掉了高频细节。
+\end{enumerate}
+
+结论句被 WORKLOG 特意修正过一次：早期写"数据侧远大于结构侧"，seed 化之后改成
+"混合增广不仅不掉干净集，还能小幅提升"——这种\textbf{愿意推翻自己上一轮结论}的做法，
+比数字本身更能说明工程成熟度。
+
+\subsection{鲁棒性三组实验}
+\paragraph{视觉误差传播到决策（\code{sim\_noise.py}）}
+按实测 P/R 给仿真检测器注入噪声：
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+扰动 & 结果 & 判断 \\
+\midrule
+15\% 漏检 & 789 步 / 7 任务 / 0 碰撞，\textbf{与无噪声完全一致} & 多帧冗余 + 缺陷点去重把漏检吃掉了 \\
+15\% 误检 & 44 个任务、3000 步不收敛、巡检任务被饿死 & 对误检\textbf{极敏感} \\
+30\% 误检 & 48 个任务 + 11 次碰撞 & 误检会产生"幽灵点"持续刷新 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+加固后又如实否定了自己的加固：K 帧确认（K=2）能把幽灵任务压 10--25\%、30\% 误检下碰撞从 11 降到 0，
+\textbf{但没有一次能把 3000 步拉回 789 步}；置信度门限抬到 0.85 能清空幽灵，
+但真缺陷置信度也在 0.6--0.9，会一起被杀（3 个真缺陷只复检到 1 个）。
+最终结论被改写为：\textbf{误检必须在检测端抑制}，决策侧只保留 K=2 作为廉价减噪。
+
+\paragraph{相机标定鲁棒性（\code{calib\_robust.py}）}\label{sec:calib}
+19k 条射线向量化，3 秒跑完：
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+扰动 & 全体 p95 (m) & 远端 3.3--4.0 m p95 (m) \\
+\midrule
+俯仰 \(+1^\circ\) & 0.14 & 0.16 \\
+俯仰 \(+2^\circ\) & 0.26 & 0.30 \\
+挂高 \(+10\) cm & 0.22 & 0.26 \\
+横滚 \(+3^\circ\) & 0.21 & 0.32 \\
+fx \(+2\%\) & 0.03 & 0.04 \\
+检测框中心 \(+5\) px & 0.04 & 0.04 \\
+组合（俯仰+2\(^\circ\)、挂高+0.1、横滚+1\(^\circ\)） & 0.09 & 0.16 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+工程含义很硬：规划层 \code{goal\_tolerance = 0.15} m \(\Rightarrow\) \textbf{俯仰标定要 \(\leq 1^\circ\)、挂高误差要 \(\leq\) 5 cm}。
+且俯仰与挂高偏差方向相反时会互相抵消（组合档只有 0.09 m），所以实测标定不能只校一个量。
+
+\paragraph{切片推理（SAHI 式 NMM）}
+域内（FBID）整图 88.24\% \(\rightarrow\) 切片 89.46\%，打平；跨域整串（CPLID）24.27\% \(\rightarrow\) 28.87\%（NMS）\(\rightarrow\) \textbf{38.91\%（NMM）}。
+结论：切片收益与"目标是否跨切片边界"强相关，不是普适增益。
+这一节还暴露了一次\textbf{指标 bug}：\code{iou\_matrix} 把 \code{[cls,cx,cy,w,h,conf]} 当 \code{cxcywh} 用，
+等于拿类别号当坐标，一整批结论作废。修复后立了一条规矩：任何新指标函数先跑"同框自匹配 = 1.0"再比较。
+这条规矩的价值高于它修的那个 bug。
+
+\subsection{增强模块：骨架可跑，结论为负}\label{sec:enhanced}
+3883 个真实标注框裁剪、32\(\times\)32 输入、numpy 实现（3 类随机基线 33\%）：
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+模块 & 指标 & 数值 & 判断 \\
+\midrule
+\code{freq} & 最近类中心 acc（空间 \(\rightarrow\) +CWT/VMD） & 40.78\% \(\rightarrow\) 38.98\% & 负增益 \\
+\code{graph} & MSA-GCN acc（全节点 / 无标签） & 45.71\% / 46.35\% & 三者中判别性最好 \\
+\code{cdmth} & 5-shot / 10-shot & 42.56\(\pm\)5.28\% / 45.91\(\pm\)2.68\% & 少样本基线可测 \\
+\code{cdcgan} & 生成样本 & 1200/2400 通过中心距筛选 & 管线通、质量未收敛 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+四个模块都\textbf{没有接进 YOLO 主干}，所以不提供"提升多少 mAP"的结论——这是刻意的克制：
+没有数据的实验不伪装成结论。cDCGAN 300 epoch 仍是低频色块，明确标注"不能当增广数据用"。
+
+%=====================================================================
+\section{工程质量评估}
+%=====================================================================
+
+\subsection{做对的地方}
+\begin{enumerate}[label=(\arabic*)]
+  \item \textbf{口径先行}。README 第 2 节 13 条口径，每条都是"如果不写、别人一定会误读"的东西
+        （仿真检测器不代表 mAP、batch 跨档不可比、CA 不是卖点……）。
+  \item \textbf{负结果入档}。CA 无增益、RFA 无增益、频域分支负增益、两级检测证伪、切片仅条件性有效——
+        这些"没做成"的记录比成功记录更省后人的时间。
+  \item \textbf{接缝清楚}。vision 与 decision 不互相 import，集成层只有一套 schema；
+        因此两条线可以独立测、独立替换（\code{detector.mode: sim | yolo}）。
+  \item \textbf{可测试性被当成需求}。延迟导入让 82 个用例在没有 GPU 的机器上跑得动。
+  \item \textbf{踩坑 \(\rightarrow\) 口径的闭环}。每踩一次坑，就往 README 加一条口径，
+        而不是只在 commit message 里提一句。
+\end{enumerate}
+
+\subsection{结构性短板}
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}p{3.4cm}p{2.6cm}p{4.2cm}p{4.4cm}@{}}
+\toprule
+模块 & 实现状态 & 验证手段 & 结论强度 \\
+\midrule
+\code{decision/*} & 完成 & 50 随机图 + 场景闭环 & 高（仿真域内） \\
+\code{integration} & 完成，但检测源是仿真 & 120 拍集成测试 & 链路高 / 实机无 \\
+\code{vision} 训练与评测 & 完成 & FBID 真实数据多 seed & 中（结构侧无增益） \\
+\code{vision} 部署 & 配置就绪、未执行 & — & 无 \\
+\code{scheduler} & 完成 & 注入噪声 + K 帧 & 中 \\
+\code{enhanced/*} & 骨架 + 模块级实验 & 3883 裁剪 & 低（未接主干） \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+另外三处工程层面的欠账：
+\begin{itemize}
+  \item \textbf{没有 CI}。82 条测试只在本地手工跑，push 前靠人记得。
+  \item \textbf{权重与数据不在库}，复现依赖本机环境；\code{WORKLOG.md} 里甚至记了"换机器要重打的三处第三方库补丁"。
+  \item \textbf{git 落后远端 2 个提交}（本地 \code{5476047}/\code{7b7a3ca} vs 远端 \code{5bdcaa3}），
+        原因是 \code{github.com:443} 连接被重置，非代码问题。
+\end{itemize}
+
+\subsection{风险清单}
+\begin{enumerate}[label=R\arabic*.]
+  \item \textbf{无真机、无现场数据}。视觉误差传播、标定、切片、跨域全部是算法侧或几何仿真的结论，
+        不能替代真机实验；仿真检测器不模拟分辨率、遮挡、光照。
+  \item \textbf{检测端误检抑制缺位}。误检是闭环唯一的致命扰动，而当前只有调度侧的 K 帧确认。
+        更强的 NMS、跨帧轨迹、难负样本挖掘都还没做。
+  \item \textbf{标定容差紧}。\(\pm 1^\circ\) 俯仰 / \(\pm 5\) cm 挂高才算安全，实机装配需要专门工装。
+  \item \textbf{跨域不可用}。CPLID mAP50 0.099--0.125、IDD 0.000，域差异是硬墙。
+  \item \textbf{公开数据已到天花板}。能补到的公开集与 FBID 82.5\% 同源，去重后只多 296 张；
+        补 flashover 会让 broken 掉 4.8 pt，整体持平。
+  \item \textbf{两级检测已证伪}。紧裁 + 2\(\times\) 放大后同类召回直接归零（699 个 GT 框验证），
+        模型依赖的是"整幅图里的绝对尺度与上下文"，不是局部分辨率。
+\end{enumerate}
+
+%=====================================================================
+\section{结论与下一步}
+%=====================================================================
+
+\subsection{五条结论}
+\begin{enumerate}[label=(\arabic*)]
+  \item \textbf{识别}：算法侧（CA / RFA / 分辨率 / 容量）都比不出可复现增益；
+        数据侧混合增广（S3）是唯一双条件都升的配方（干净 +1.2 pt、困难 +14.1 pt）。
+  \item \textbf{闭环}：对漏检不敏感（15\% 漏检步数不变），对误检极敏感（15\% 误检不收敛）。
+  \item \textbf{几何}：可视带只有 1.19--3.99 m；0.15 m 容差反推要求俯仰 \(\leq 1^\circ\)、挂高 \(\leq 5\) cm。
+  \item \textbf{切片}：只在"目标跨切片"时有收益（跨域整串 38.9\% vs 整图 24.3\%），域内打平。
+  \item \textbf{跨域}：域差异是硬墙，切片只算止血。
+\end{enumerate}
+
+\subsection{下一步（按性价比排序，沿用项目自己的判断）}
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}cp{6.4cm}p{2.2cm}p{2.6cm}@{}}
+\toprule
+\# & 任务 & 预计时长 & 状态 \\
+\midrule
+1 & 补推送（\code{git push origin main}，本地领先 2 个提交） & 10 min & 待执行 \\
+2 & 多 seed 补齐（960 两档、S3+RFA 各 +2 seed） & 3--4 h & 排队 \\
+3 & 检测端误检抑制（难负样本 + 跨帧轨迹一致性） & 3 h+ & 排队 \\
+4 & ONNX 导出与端侧延迟（配置已就绪，从未执行） & 1--2 h & 未开始 \\
+5 & 真机或半实物验证 & — & 缺硬件 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+不再做的事也写清楚了：两级检测（ROI 裁图）已用 699 个 GT 框证伪，除非换到有整串标注的数据集，否则不碰。
+\textbf{一个项目能把"不做什么"和"做了什么"写得同样具体，通常意味着它真的跑过。}
+
+%=====================================================================
+\appendix
+\section{复现命令（摘自 README / WORKLOG）}
+%=====================================================================
+
+\begin{verbatim}
+cd E:/创新创业/Demos/insulator_guardian
+
+# 决策线 + 闭环仿真（仅需 numpy/pyyaml/matplotlib/pillow）
+python scripts/demo_pipeline.py            # 789 步 / 7 任务 / 0 碰撞
+python scripts/benchmark_decision.py       # 50 张随机图，47/50 到达
+python -m pytest tests -q -p no:cacheprovider   # 82 passed, 5 skipped
+
+# 视觉线（用 Demos/.venv 里的解释器）
+..\\.venv\\Scripts\\python.exe scripts/train_vision.py --run-name real_baseline_v8n \\
+    --epochs 60 --batch 32 --cache ram --no-ca
+..\\.venv\\Scripts\\python.exe scripts/evaluate_vision.py \\
+    --weights ../results/runs/real_baseline_v8n/weights/best.pt --split test --device 0
+
+# 增强模块（不依赖 torch）
+python scripts/run_enhanced.py --max-crops 4000
+\end{verbatim}
+
+环境注意：训练前设 \code{YOLO\_CONFIG\_DIR} 与 \code{MPLCONFIGDIR} 到工作区内的目录；
+沙箱下 DataLoader 只能 \code{workers=0}；含中文的文件只用 write/edit 工具改（PowerShell 5.1 会按 cp936 写坏 UTF-8）。
+
+\section{文档索引}
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}p{6.4cm}p{8cm}@{}}
+\toprule
+文件 & 内容 \\
+\midrule
+\code{WORKLOG.md} & 时间倒序的实验日志：动机、数字、坑、下一步（614 行） \\
+\code{insulator\_guardian/README.md} & 目录结构、13 条口径、快速开始、已知限制 \\
+\code{results/README.md} & 产物清单与"只放跑出来的数字"的约定 \\
+\code{docs/参考项目对照\_CACS-YOLO\_FINet.md} & 三份同类开源实现的注意力挂法对比 \\
+\code{训练样本/FBID/README.md} & 数据集来源、许可证、类别映射、统计 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}

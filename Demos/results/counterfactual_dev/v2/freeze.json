@@ -1,0 +1,224 @@
+{
+  "events_sha256": "4c390a8891ea4debe4643b0f8bb9e4627533036345b578bbd657ee37fa9736dc",
+  "scope": "B4 reference arm, archived development seeds only",
+  "admission": "All qualifying ticks. Repeated opportunities retained. No sampling. A/B opportunity is each archived dispatch decision; C each active revisit trajectory tick.",
+  "policies": {
+    "A": [
+      "force_once"
+    ],
+    "B": [
+      "nearest_once",
+      "window_once"
+    ],
+    "C": [
+      "replan_once"
+    ]
+  },
+  "counts": {
+    "A": {
+      "original_dispatched": 22,
+      "no_hard_feasible_view": 93,
+      "admitted": 19
+    },
+    "B": {
+      "fewer_than_two_hard_feasible_tasks": 14,
+      "admitted": 8,
+      "original_did_not_dispatch": 112
+    },
+    "C": {
+      "not_original_task_deadline_timeout": 586,
+      "insufficient_motion_history": 32,
+      "no_eligible_stall": 203,
+      "admitted": 11,
+      "not_before_timeout": 8
+    }
+  },
+  "control_checks": [
+    {
+      "scenario": "medium_synthetic_error",
+      "seed": 71,
+      "exact_records": 204,
+      "checkpoints": 0,
+      "replay_wall_s": 0.05904910000026575,
+      "rng_unchanged": true
+    },
+    {
+      "scenario": "medium_synthetic_error",
+      "seed": 83,
+      "exact_records": 228,
+      "checkpoints": 8,
+      "replay_wall_s": 0.11459579999973357,
+      "rng_unchanged": true
+    },
+    {
+      "scenario": "medium_synthetic_error",
+      "seed": 401,
+      "exact_records": 229,
+      "checkpoints": 1,
+      "replay_wall_s": 0.10818160000053467,
+      "rng_unchanged": true
+    },
+    {
+      "scenario": "medium_synthetic_error",
+      "seed": 419,
+      "exact_records": 217,
+      "checkpoints": 0,
+      "replay_wall_s": 0.11797010000009323,
+      "rng_unchanged": true
+    },
+    {
+      "scenario": "medium_synthetic_error",
+      "seed": 443,
+      "exact_records": 244,
+      "checkpoints": 1,
+      "replay_wall_s": 0.11358409999957075,
+      "rng_unchanged": true
+    },
+    {
+      "scenario": "medium_synthetic_error",
+      "seed": 467,
+      "exact_records": 239,
+      "checkpoints": 0,
+      "replay_wall_s": 0.13664169999992737,
+      "rng_unchanged": true
+    },
+    {
+      "scenario": "correlated_fp",
+      "seed": 71,
+      "exact_records": 241,
+      "checkpoints": 4,
+      "replay_wall_s": 0.12533189999976457,
+      "rng_unchanged": true
+    },
+    {
+      "scenario": "correlated_fp",
+      "seed": 83,
+      "exact_records": 201,
+      "checkpoints": 1,
+      "replay_wall_s": 0.07095890000073268,
+      "rng_unchanged": true
+    },
+    {
+      "scenario": "correlated_fp",
+      "seed": 401,
+      "exact_records": 232,
+      "checkpoints": 4,
+      "replay_wall_s": 0.12847640000018146,
+      "rng_unchanged": true
+    },
+    {
+      "scenario": "correlated_fp",
+      "seed": 419,
+      "exact_records": 232,
+      "checkpoints": 2,
+      "replay_wall_s": 0.11922380000032717,
+      "rng_unchanged": true
+    },
+    {
+      "scenario": "correlated_fp",
+      "seed": 443,
+      "exact_records": 239,
+      "checkpoints": 9,
+      "replay_wall_s": 0.15964310000072146,
+      "rng_unchanged": true
+    },
+    {
+      "scenario": "correlated_fp",
+      "seed": 467,
+      "exact_records": 214,
+      "checkpoints": 8,
+      "replay_wall_s": 0.08800449999944249,
+      "rng_unchanged": true
+    }
+  ],
+  "rng_seed": 0,
+  "rng_fingerprint": "9a62400501f3d5a074d05f06f6289602de4189b9edf7fc574527e0d9d8fba6be",
+  "protocol_hash": "3f1f27d658795a4daa76a05ddf77d1814cd591d017ab32aa182dbe7f02f0df76",
+  "mission": {
+    "dt_s": 0.25,
+    "max_steps": 120,
+    "first_frame": 2,
+    "observation_period_steps": 3,
+    "observation_frames": 18,
+    "dispatch_period_steps": 3,
+    "idle_grace_steps": 6,
+    "astar_connectivity": 4,
+    "robot_radius_m": 0.2,
+    "safety_margin_m": 0.1,
+    "v_max_mps": 1.05,
+    "w_max_radps": 1.7,
+    "goal_tolerance_m": 0.24
+  },
+  "path_budget": 10.0,
+  "time_budget": 21.0,
+  "task_timeout_s": 20.0,
+  "stall_steps": 8,
+  "progress_m": 0.02,
+  "inputs_and_v1_sha256": {
+    "E:/创新创业/Demos/results/stage6_negative_audit/baseline_protocol.json": "ec75a0106c1500ee9df271d162c51e406476a0f732b0e76cb499f82a998cf3b9",
+    "E:/创新创业/Demos/results/stage6_negative_audit/development/protocol.json": "8ad2de13890c1b6ac61b4d1cbc640d8aaae3ddaa190d1d9c60ab5f8e954a5251",
+    "E:/创新创业/Demos/insulator_guardian/scripts/expand_counterfactual_v2.py": "ccd3394d852c2495ebd083b212f3627b02d7adf20f68ec4cbf82993468946ee9",
+    "E:/创新创业/Demos/insulator_guardian/scripts/replay_counterfactual.py": "394450166c3b17892a412c260c360375e16f22d3f24c0a526592a330f3fc9ab4",
+    "E:/创新创业/Demos/insulator_guardian/tests/test_replay_counterfactual.py": "033865962cb3cc9e84532366841e6da7ab505dc33a7f11e69f949f754bc0bcf9",
+    "E:/创新创业/Demos/insulator_guardian/paper/manuscript_cn_v2.md": "d4575bb35ad459acae39a3ac2f2b2aa9b16c437dea58ad99c8fe9a1cdad3195b",
+    "E:/创新创业/Demos/results/counterfactual_dev/results.csv": "b3bd865461580437a50e9e281177c8fbc90fae9cc3fff1340af0661b4380ca04",
+    "E:/创新创业/Demos/results/counterfactual_dev/report.md": "727902e1af83e743659e81514f8df10c89a78e4dca3f495e748dc94511dd206f",
+    "E:/创新创业/Demos/insulator_guardian/src/decision/__init__.py": "1387524235aeae3d55410c194f44f33c556fe13a07446d205e2983a6875c4a03",
+    "E:/创新创业/Demos/insulator_guardian/src/decision/astar.py": "d82dfc6e610ca341a34b9512598c1c4843d09f0f17aa8c75e675653f9994e17a",
+    "E:/创新创业/Demos/insulator_guardian/src/decision/dwa.py": "e75cadad4be1c040b31a3b033cd3067a0577106f925c01c45ec0be88dada5fea",
+    "E:/创新创业/Demos/insulator_guardian/src/decision/map.py": "5d8dfe601379dbad8730f4fda40f9041191916452c57968956fbffbf16dbfd1b",
+    "E:/创新创业/Demos/insulator_guardian/src/decision/planner.py": "5a17d17af07df004b2f5868bf5c519a04cf909b64f960958f7d4ba18b69348d6",
+    "E:/创新创业/Demos/insulator_guardian/src/decision/revisit_policy.py": "6b56d0836692ae44a780fb89f1ce3d731df8c3c8be08cea5af239b339459bb4c",
+    "E:/创新创业/Demos/insulator_guardian/src/decision/scheduler.py": "3f0719f09bebe69f25f53fabaa977181c65dbf354cbfb9adc77f8f2949a37cdd",
+    "E:/创新创业/Demos/insulator_guardian/src/decision/target_lifecycle.py": "5a11e417f539fa882111061298c51d3540d4a81dae1b47bdf4d35575e1fe2bda",
+    "E:/创新创业/Demos/insulator_guardian/src/integration/__init__.py": "4bf1b530ca6d42378ab98bbc4ab8e128ea4fd0156d632fb6fbe3ce2188b63868",
+    "E:/创新创业/Demos/insulator_guardian/src/integration/coords.py": "8faa33e605988b92051e5a26b23ef1cb92f96d7b93aaa25407bccb8bca2ff4eb",
+    "E:/创新创业/Demos/insulator_guardian/src/integration/detection_cache.py": "248d01f54b0512f7bb318560e2d3dcf456db06028e2d241eaf5fb4bd0281777d",
+    "E:/创新创业/Demos/insulator_guardian/src/integration/paired_dispatch.py": "67760ab6f1c5afe7a08362882a002e98a47cc90583d2d6b91122f160fa217573",
+    "E:/创新创业/Demos/insulator_guardian/src/integration/pipeline.py": "de83b3710be1d178ae271bd7f710162f0af8ca2e0d947ffef7718bd1f05dac90",
+    "E:/创新创业/Demos/insulator_guardian/src/integration/scene.py": "aed79cca5386206c21b7d76c54af4201692e610f02ce9950ec3d78e545032a91",
+    "E:/创新创业/Demos/insulator_guardian/src/integration/schema.py": "102553a1668706d3169aea54426c5383d5791e25c8ea0fec5ebd4e44f6d4add6",
+    "E:/创新创业/Demos/insulator_guardian/src/integration/sim_detector.py": "0c68561b1fe485db6ea604fc45ba314a67314412d7cae750c6866d085720ea9d",
+    "E:/创新创业/Demos/insulator_guardian/src/integration/triangulation.py": "cccd794349a4ace8f2073537367ee15e61f61a30170f4b6db719edd678ba9379",
+    "E:/创新创业/Demos/insulator_guardian/src/integration/visual_tracking.py": "962b4cf64a0400391fc2c6103d64b0390eaa62316f6dec6bd8f47746e193bf04",
+    "E:/创新创业/Demos/insulator_guardian/configs/paired_dispatch.yaml": "92f20cbd111e59a9ff76a6744792426eed933e3ea28a1a131455e4e8418e7db3",
+    "E:/创新创业/Demos/insulator_guardian/scripts/run_paired_dispatch.py": "9ff9645579447052c98c714093bc6e94e4dd3c3d82a36ad26caa1fb6b5bab3de",
+    "E:/创新创业/Demos/insulator_guardian/scripts/analyze_paired_dispatch.py": "1e619ea93af739f496a5786c58fba09103fe6a9d785a1f2caa2dfe8b118207f4",
+    "E:/创新创业/Demos/results/stage6_negative_audit/development/inputs/medium_synthetic_error/71/public.json": "629365234b9e4472be640a1527c57c738d4797a32b0c2875816908443ad3c8c6",
+    "E:/创新创业/Demos/results/stage6_negative_audit/development/inputs/medium_synthetic_error/71/truth.json": "4cb7e684daddaae2e02ed7dc1916dfab60f528272ecebfbdf3d4e7f6c3a18cd6",
+    "E:/创新创业/Demos/results/stage6_negative_audit/development/runs/medium_synthetic_error/71/reference/B4/events.jsonl.gz": "c8a8103870af3dd8cbb85de33eaa61dce7011ada08f69d9a513d6e2b70683bb8",
+    "E:/创新创业/Demos/results/stage6_negative_audit/development/inputs/medium_synthetic_error/83/public.json": "510562df7feeef3c1987b46a57b1ed1c8a1891a01660227aad381104e6b0628b",
+    "E:/创新创业/Demos/results/stage6_negative_audit/development/inputs/medium_synthetic_error/83/truth.json": "e8e7534fa2ba0ece234ca88c4079356b1ec48d44d1ab80700a088d82a20b0027",
+    "E:/创新创业/Demos/results/stage6_negative_audit/development/runs/medium_synthetic_error/83/reference/B4/events.jsonl.gz": "7ddfe8fc4d9c2132122e9b14a2d38f93f519f86d4af7c13f266f4c6d2c1c118b",
+    "E:/创新创业/Demos/results/stage6_negative_audit/development/inputs/medium_synthetic_error/401/public.json": "f7b873e07d8453154a683381575a62793a7131b5d594c3f3f01cdeeec906ecf6",
+    "E:/创新创业/Demos/results/stage6_negative_audit/development/inputs/medium_synthetic_error/401/truth.json": "104fcd0967bde7f11dae1b487c7d687d5c6732b5801cc0a631d3a79e6cd4f449",
+    "E:/创新创业/Demos/results/stage6_negative_audit/development/runs/medium_synthetic_error/401/reference/B4/events.jsonl.gz": "e2d05d87a116b52dcb55193b7411fc92162a4cb11db0dbfb5df42d3eeec7adc6",
+    "E:/创新创业/Demos/results/stage6_negative_audit/development/inputs/medium_synthetic_error/419/public.json": "c4a389088801e7af19d1f13740d569810fe61d767ee5d8e25770f8104f13a05c",
+    "E:/创新创业/Demos/results/stage6_negative_audit/development/inputs/medium_synthetic_error/419/truth.json": "0ba46755215626c196929e244a312580cb7c128d4b5e85d9de7781453147e409",
+    "E:/创新创业/Demos/results/stage6_negative_audit/development/runs/medium_synthetic_error/419/reference/B4/events.jsonl.gz": "c38e2b78482fa4fd28840aa5a71a5740562af61aeb506da6445e384702c043ff",
+    "E:/创新创业/Demos/results/stage6_negative_audit/development/inputs/medium_synthetic_error/443/public.json": "ed59bec2a0ad4331b1527834369f49af85fe5d1db3ea112488b415d80c6e17b3",
+    "E:/创新创业/Demos/results/stage6_negative_audit/development/inputs/medium_synthetic_error/443/truth.json": "d77f1b009daaa47d9b3874d7e59ea289e2ad9e895ab1baed9c54470e2be61057",
+    "E:/创新创业/Demos/results/stage6_negative_audit/development/runs/medium_synthetic_error/443/reference/B4/events.jsonl.gz": "00ad4d894dbb885ea19e8f5ca72d144f1efc7ca04f0c6cf64015b0c0a92e1e23",
+    "E:/创新创业/Demos/results/stage6_negative_audit/development/inputs/medium_synthetic_error/467/public.json": "9f12a613c52f15711310c58288d5da8f63058fb6daa7967da61242bf80d801da",
+    "E:/创新创业/Demos/results/stage6_negative_audit/development/inputs/medium_synthetic_error/467/truth.json": "f0a2e570dd73f7fce16d087a327b26631b58e33decf9bac9d08e10fa0aaa1674",
+    "E:/创新创业/Demos/results/stage6_negative_audit/development/runs/medium_synthetic_error/467/reference/B4/events.jsonl.gz": "bf28a35ff60d0910e67bb5130024d493b85a02f70e3e75862058b80019b4c296",
+    "E:/创新创业/Demos/results/stage6_negative_audit/development/inputs/correlated_fp/71/public.json": "ba4eb2e18a6280818d8fb8f114b4f796fee99d06d3bb966815dfae601ae84edd",
+    "E:/创新创业/Demos/results/stage6_negative_audit/development/inputs/correlated_fp/71/truth.json": "b4f7f24364b8d6a989d6f8e16ee10ab3657214f3f1af639bd65e1a7c168592f9",
+    "E:/创新创业/Demos/results/stage6_negative_audit/development/runs/correlated_fp/71/reference/B4/events.jsonl.gz": "eabc0930eb7d35230b2ed197fb46ab2716b500b8bcce3014548a436524329880",
+    "E:/创新创业/Demos/results/stage6_negative_audit/development/inputs/correlated_fp/83/public.json": "ef1d05aad271f0b572a09cb4c1b77ca26dbca3ae40c6503cd7f3014706ae3b8f",
+    "E:/创新创业/Demos/results/stage6_negative_audit/development/inputs/correlated_fp/83/truth.json": "ad4d183df50c64a6120920286514aed32cda16e5c4ee12095746e15f3e5e2d4b",
+    "E:/创新创业/Demos/results/stage6_negative_audit/development/runs/correlated_fp/83/reference/B4/events.jsonl.gz": "0d521bac07d389f1b0d85f9916068adb32276631e233e15d6ed637c4542800db",
+    "E:/创新创业/Demos/results/stage6_negative_audit/development/inputs/correlated_fp/401/public.json": "99ac9e984397ba567c30139656a5192275ce619620fcae2d9c9fdb3dad255ea7",
+    "E:/创新创业/Demos/results/stage6_negative_audit/development/inputs/correlated_fp/401/truth.json": "a83332c1742a1bf62919a412af0773f2006aa05879df357201a47e9ab4ec96ec",
+    "E:/创新创业/Demos/results/stage6_negative_audit/development/runs/correlated_fp/401/reference/B4/events.jsonl.gz": "d1f9ca9b9d8067e86e4bbddf237160a64fd32d89b45903076ee04a86aa6aa596",
+    "E:/创新创业/Demos/results/stage6_negative_audit/development/inputs/correlated_fp/419/public.json": "b9ee52f1833c12586c9e6aa596c70d9434738ad68d796a28788bb929f42bc98b",
+    "E:/创新创业/Demos/results/stage6_negative_audit/development/inputs/correlated_fp/419/truth.json": "e5eeb8598f10268d137038fcf42a9b3695b4a3b88d618c999ec3ef427d8f32b7",
+    "E:/创新创业/Demos/results/stage6_negative_audit/development/runs/correlated_fp/419/reference/B4/events.jsonl.gz": "d0973f4f9c8982a5985f3bcdb6bad16d4436897e210ccaf417c9c58ef1f4b4c0",
+    "E:/创新创业/Demos/results/stage6_negative_audit/development/inputs/correlated_fp/443/public.json": "881b19832ac8fa69a8b341ad528075db13e64a8df3677ef009d52e9629d3ef4e",
+    "E:/创新创业/Demos/results/stage6_negative_audit/development/inputs/correlated_fp/443/truth.json": "6ee0d5bddf5533fd1dd0692c03513142ec74f50f3587427e0c8551dda8a8d9b5",
+    "E:/创新创业/Demos/results/stage6_negative_audit/development/runs/correlated_fp/443/reference/B4/events.jsonl.gz": "97c1ee699723d197277f7c51c5fd35c58d7106f1bc6442e0b3d6c1da4c17bcd9",
+    "E:/创新创业/Demos/results/stage6_negative_audit/development/inputs/correlated_fp/467/public.json": "e23b9405426918b2a4fa07c21fc798d47f5c9236b0c6923d36af9f8ba5f871b7",
+    "E:/创新创业/Demos/results/stage6_negative_audit/development/inputs/correlated_fp/467/truth.json": "4bfb9287062d8803c580b71874efd73c31beb1506ea7b49b97f6044e7f5de37e",
+    "E:/创新创业/Demos/results/stage6_negative_audit/development/runs/correlated_fp/467/reference/B4/events.jsonl.gz": "f4bd3dd05a479262abadbe5e4ac433270360f6870ed54d060cb3755cfa371fc0"
+  }
+}

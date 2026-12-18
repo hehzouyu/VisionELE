@@ -1,0 +1,113 @@
+{
+  "closure_status": "SBR_FINAL_NO_GO",
+  "generated_at": "2026-12-04T21:27:40.335006+08:00",
+  "git": {
+    "branch": "research/sequential-belief-horizon",
+    "commit": "b99195849ce5a845371b60d5eb46a50e5423ac7a",
+    "tag": "visionele-sbr-no-go",
+    "tag_target_commit": "b99195849ce5a845371b60d5eb46a50e5423ac7a",
+    "base_frozen_tag": "visionele-no-go-frozen",
+    "base_frozen_commit": "a2f1e882286ac14f33da12537de6483b53658218",
+    "remote_push_executed": false
+  },
+  "full_tests": {
+    "command": "../../.venv/python.exe -m pytest tests -p no:cacheprovider -rs",
+    "passed": 218,
+    "skipped": 1,
+    "failed": 0,
+    "log": "Demos/results/paper_evidence_package/pytest-sbr-closure.txt"
+  },
+  "files_count": 15,
+  "files": [
+    {
+      "path": "Demos/insulator_guardian/SBR_NO_GO_CLOSURE.md",
+      "exists": true,
+      "size_bytes": 7268,
+      "sha256": "6c4d8c3cef14045cb10480c23542aec0d79700515f802e610ddf8749395625bc"
+    },
+    {
+      "path": "Demos/insulator_guardian/src/decision/sequential_belief.py",
+      "exists": true,
+      "size_bytes": 26935,
+      "sha256": "86381370190c62f481fa8e1b689651f49c6a5515e4549f0404c03f17f78054b9"
+    },
+    {
+      "path": "Demos/insulator_guardian/src/decision/sequential_revisit.py",
+      "exists": true,
+      "size_bytes": 10307,
+      "sha256": "4ab1dba50aefd56a5a60d96264b5c811436f925d9ac4da5af2b18ae6d4f24b3b"
+    },
+    {
+      "path": "Demos/insulator_guardian/src/decision/sequential_horizon.py",
+      "exists": true,
+      "size_bytes": 15419,
+      "sha256": "cfb7f4a330f6e4add4110cabc841c8d21efea943ca81a3b16ee65310b1310986"
+    },
+    {
+      "path": "Demos/insulator_guardian/src/decision/scheduler.py",
+      "exists": true,
+      "size_bytes": 39364,
+      "sha256": "3f0719f09bebe69f25f53fabaa977181c65dbf354cbfb9adc77f8f2949a37cdd"
+    },
+    {
+      "path": "Demos/insulator_guardian/configs/sequential_belief_dev.yaml",
+      "exists": true,
+      "size_bytes": 3644,
+      "sha256": "ca9085e4ce908ff373fe1d2b06bbec8cee1aac88b3230fee0c02fb7f458b35ad"
+    },
+    {
+      "path": "Demos/insulator_guardian/scripts/run_sequential_belief_dev.py",
+      "exists": true,
+      "size_bytes": 25938,
+      "sha256": "c2a0a862133d0f7a42b1aa3de4534ef04a23c8ee1466dd7f6600cce4907e2be4"
+    },
+    {
+      "path": "Demos/insulator_guardian/scripts/run_sequential_belief_horizon_dev.py",
+      "exists": true,
+      "size_bytes": 15736,
+      "sha256": "c0b25241b4f0d7025c6bbccddab8c3cdb00159aa9b19b5830f9f026b3fe78338"
+    },
+    {
+      "path": "Demos/insulator_guardian/tests/test_sequential_belief_revisit.py",
+      "exists": true,
+      "size_bytes": 10243,
+      "sha256": "bcdf8cfc9ea481ff49d16bcc4e485d56505b89fb09ec29005bc5e420b639e582"
+    },
+    {
+      "path": "Demos/insulator_guardian/tests/test_sequential_horizon.py",
+      "exists": true,
+      "size_bytes": 11092,
+      "sha256": "f7d72e6fadab4b48b04e8c5acbd93ee9211f68512e94687ed4652bd0e27fd869"
+    },
+    {
+      "path": "Demos/results/sequential_belief_dev/dev_runs.csv",
+      "exists": true,
+      "size_bytes": 5949,
+      "sha256": "ea1c6e1403464a105ec6f0d627069f7cc872901b7119a8679b1fa0658b9d5e98"
+    },
+    {
+      "path": "Demos/results/sequential_belief_dev/dev_summary.json",
+      "exists": true,
+      "size_bytes": 14304,
+      "sha256": "924c26c811d7a80aa3ce2f5c679020b23c2fb58e7eaf36abe9e395fb6a97c1b0"
+    },
+    {
+      "path": "Demos/results/sequential_belief_horizon_dev/horizon_dev_runs.csv",
+      "exists": true,
+      "size_bytes": 15228,
+      "sha256": "132692dca512b620c11148a3f07e0a1ad8c537e4d6f6e5633bf592b384db1e3f"
+    },
+    {
+      "path": "Demos/results/sequential_belief_horizon_dev/horizon_dev_summary.json",
+      "exists": true,
+      "size_bytes": 32972,
+      "sha256": "d852f2d15cfe9223fe29aa4121590ddd91ced530072f632096d3611428bf1c16"
+    },
+    {
+      "path": "Demos/results/paper_evidence_package/pytest-sbr-closure.txt",
+      "exists": true,
+      "size_bytes": 992,
+      "sha256": "74db444736d9e33524db798d0d3384df90df7da476f1ee3fc3d8dcaac9d6eff6"
+    }
+  ]
+}

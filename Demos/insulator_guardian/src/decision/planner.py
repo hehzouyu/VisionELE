@@ -8,7 +8,7 @@ from typing import Sequence
 import numpy as np
 
 from ..integration.schema import TaskPoint, VelocityCommand
-from .astar import AStarConfig, astar, smooth_path, to_world_path
+from .astar import AStarConfig, astar, path_length, segments_clear, smooth_path, to_world_path
 from .dwa import DWAConfig, DWAPlanner, DWAResult
 from .map import GridMap
 
@@ -124,14 +124,30 @@ class Planner:
         return None if self.goal is None else self.goal.xy
 
     # ------------------------------------------------------------------ 全局规划
+    def _route_cells(self, start: Sequence[float], goal: Sequence[float]):
+        return astar(
+            self.planning_map, self.planning_map.world_to_grid(*start[:2]),
+            self.planning_map.world_to_grid(*goal[:2]), self.astar_cfg,
+        )
+
+    def estimate_route_length(self, start: tuple[float, float], goal: tuple[float, float]) -> float | None:
+        """Non-mutating A* distance on the navigation map, with strict endpoints."""
+        cells = self._route_cells(start, goal)
+        if cells is None:
+            return None
+        if len(cells) == 1:
+            points = [start, goal]
+        else:
+            world = to_world_path(self.planning_map, cells)
+            points = [start, *smooth_path(self.planning_map, world, self.astar_cfg), goal]
+        return path_length(points) if segments_clear(self.planning_map, points) else None
+
     def plan(self, pose: Sequence[float]) -> list[tuple[float, float]] | None:
         if self.goal is None:
             return None
         start_xy = self._snap(pose)
         goal_xy = self._snap(self.goal.xy)
-        start_cell = self.planning_map.world_to_grid(*start_xy)
-        goal_cell = self.planning_map.world_to_grid(*goal_xy)
-        cells = astar(self.planning_map, start_cell, goal_cell, self.astar_cfg)
+        cells = self._route_cells(start_xy, goal_xy)
         if cells is None:
             self.path = None
             self.path_cells = None

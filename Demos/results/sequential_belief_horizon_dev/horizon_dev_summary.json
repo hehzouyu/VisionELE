@@ -1,0 +1,1018 @@
+{
+  "dev1_correlated_bg_fp": {
+    "B3": {
+      "runs": 2,
+      "true_revisit_rate": 0.5,
+      "true_revisit_completed": 1.0,
+      "ghost_created": 1.0,
+      "ghost_started": 0.5,
+      "ghost_completed": 0.5,
+      "pure_bg_ghost_created": 1.0,
+      "pure_bg_ghost_started": 0.5,
+      "pure_bg_ghost_completed": 0.5,
+      "true_source_loc_exceeded_created": 0.0,
+      "true_source_loc_exceeded_completed": 0.0,
+      "added_path_m": 8.396,
+      "realized_misjudgment_risk": 2.5,
+      "final_expected_bayes_risk": null,
+      "dispatched_sequences": [
+        "object-1,object-0",
+        "object-0,bg_fp-0,object-1"
+      ],
+      "mean_planning_time_ms": null
+    },
+    "B4": {
+      "runs": 2,
+      "true_revisit_rate": 0.75,
+      "true_revisit_completed": 1.5,
+      "ghost_created": 1.0,
+      "ghost_started": 0.0,
+      "ghost_completed": 0.0,
+      "pure_bg_ghost_created": 1.0,
+      "pure_bg_ghost_started": 0.0,
+      "pure_bg_ghost_completed": 0.0,
+      "true_source_loc_exceeded_created": 0.0,
+      "true_source_loc_exceeded_completed": 0.0,
+      "added_path_m": 5.836,
+      "realized_misjudgment_risk": 1.0,
+      "final_expected_bayes_risk": null,
+      "dispatched_sequences": [
+        "object-1",
+        "object-0,object-1"
+      ],
+      "mean_planning_time_ms": null
+    },
+    "SBR_1step_nominal": {
+      "runs": 2,
+      "true_revisit_rate": 0.5,
+      "true_revisit_completed": 1.0,
+      "ghost_created": 1.0,
+      "ghost_started": 0.0,
+      "ghost_completed": 0.0,
+      "pure_bg_ghost_created": 1.0,
+      "pure_bg_ghost_started": 0.0,
+      "pure_bg_ghost_completed": 0.0,
+      "true_source_loc_exceeded_created": 0.0,
+      "true_source_loc_exceeded_completed": 0.0,
+      "added_path_m": 7.087,
+      "realized_misjudgment_risk": 2.0,
+      "final_expected_bayes_risk": null,
+      "dispatched_sequences": [
+        "object-1,object-0",
+        "object-1,object-0"
+      ],
+      "mean_planning_time_ms": null
+    },
+    "SBR_1step_mismatch_overconf": {
+      "runs": 2,
+      "true_revisit_rate": 0.5,
+      "true_revisit_completed": 1.0,
+      "ghost_created": 1.0,
+      "ghost_started": 0.0,
+      "ghost_completed": 0.0,
+      "pure_bg_ghost_created": 1.0,
+      "pure_bg_ghost_started": 0.0,
+      "pure_bg_ghost_completed": 0.0,
+      "true_source_loc_exceeded_created": 0.0,
+      "true_source_loc_exceeded_completed": 0.0,
+      "added_path_m": 7.087,
+      "realized_misjudgment_risk": 2.0,
+      "final_expected_bayes_risk": null,
+      "dispatched_sequences": [
+        "object-1,object-0",
+        "object-1,object-0"
+      ],
+      "mean_planning_time_ms": null
+    },
+    "SBR_1step_mismatch_underconf": {
+      "runs": 2,
+      "true_revisit_rate": 1.0,
+      "true_revisit_completed": 2.0,
+      "ghost_created": 0.0,
+      "ghost_started": 0.0,
+      "ghost_completed": 0.0,
+      "pure_bg_ghost_created": 0.0,
+      "pure_bg_ghost_started": 0.0,
+      "pure_bg_ghost_completed": 0.0,
+      "true_source_loc_exceeded_created": 0.0,
+      "true_source_loc_exceeded_completed": 0.0,
+      "added_path_m": 6.272,
+      "realized_misjudgment_risk": 0.0,
+      "final_expected_bayes_risk": null,
+      "dispatched_sequences": [
+        "object-0,object-1",
+        "object-0,object-1"
+      ],
+      "mean_planning_time_ms": null
+    },
+    "SBR_1step_mismatch_high_sigma": {
+      "runs": 2,
+      "true_revisit_rate": 0.5,
+      "true_revisit_completed": 1.0,
+      "ghost_created": 1.0,
+      "ghost_started": 0.0,
+      "ghost_completed": 0.0,
+      "pure_bg_ghost_created": 1.0,
+      "pure_bg_ghost_started": 0.0,
+      "pure_bg_ghost_completed": 0.0,
+      "true_source_loc_exceeded_created": 0.0,
+      "true_source_loc_exceeded_completed": 0.0,
+      "added_path_m": 7.07,
+      "realized_misjudgment_risk": 2.0,
+      "final_expected_bayes_risk": null,
+      "dispatched_sequences": [
+        "object-1,object-0",
+        "object-1,object-0"
+      ],
+      "mean_planning_time_ms": null
+    },
+    "SBR_1step_mismatch_weak_corr": {
+      "runs": 2,
+      "true_revisit_rate": 0.25,
+      "true_revisit_completed": 0.5,
+      "ghost_created": 1.0,
+      "ghost_started": 0.5,
+      "ghost_completed": 0.5,
+      "pure_bg_ghost_created": 1.0,
+      "pure_bg_ghost_started": 0.5,
+      "pure_bg_ghost_completed": 0.5,
+      "true_source_loc_exceeded_created": 0.0,
+      "true_source_loc_exceeded_completed": 0.0,
+      "added_path_m": 8.425,
+      "realized_misjudgment_risk": 3.5,
+      "final_expected_bayes_risk": null,
+      "dispatched_sequences": [
+        "object-1,object-0",
+        "bg_fp-0,object-1"
+      ],
+      "mean_planning_time_ms": null
+    },
+    "SBR_horizon_nominal": {
+      "runs": 2,
+      "true_revisit_rate": 0.25,
+      "true_revisit_completed": 0.5,
+      "ghost_created": 1.0,
+      "ghost_started": 0.5,
+      "ghost_completed": 0.5,
+      "pure_bg_ghost_created": 1.0,
+      "pure_bg_ghost_started": 0.5,
+      "pure_bg_ghost_completed": 0.5,
+      "true_source_loc_exceeded_created": 0.0,
+      "true_source_loc_exceeded_completed": 0.0,
+      "added_path_m": 7.814,
+      "realized_misjudgment_risk": 3.5,
+      "final_expected_bayes_risk": 0.2651,
+      "dispatched_sequences": [
+        "object-1,object-0",
+        "object-0,bg_fp-0"
+      ],
+      "mean_planning_time_ms": 2.8104
+    },
+    "SBR_horizon_mismatch_overconf": {
+      "runs": 2,
+      "true_revisit_rate": 0.25,
+      "true_revisit_completed": 0.5,
+      "ghost_created": 1.0,
+      "ghost_started": 0.5,
+      "ghost_completed": 0.5,
+      "pure_bg_ghost_created": 1.0,
+      "pure_bg_ghost_started": 0.5,
+      "pure_bg_ghost_completed": 0.5,
+      "true_source_loc_exceeded_created": 0.0,
+      "true_source_loc_exceeded_completed": 0.0,
+      "added_path_m": 7.814,
+      "realized_misjudgment_risk": 3.5,
+      "final_expected_bayes_risk": 0.2676,
+      "dispatched_sequences": [
+        "object-1,object-0",
+        "object-0,bg_fp-0"
+      ],
+      "mean_planning_time_ms": 2.6379
+    },
+    "SBR_horizon_mismatch_underconf": {
+      "runs": 2,
+      "true_revisit_rate": 1.0,
+      "true_revisit_completed": 2.0,
+      "ghost_created": 0.0,
+      "ghost_started": 0.0,
+      "ghost_completed": 0.0,
+      "pure_bg_ghost_created": 0.0,
+      "pure_bg_ghost_started": 0.0,
+      "pure_bg_ghost_completed": 0.0,
+      "true_source_loc_exceeded_created": 0.0,
+      "true_source_loc_exceeded_completed": 0.0,
+      "added_path_m": 7.509,
+      "realized_misjudgment_risk": 0.0,
+      "final_expected_bayes_risk": 0.3081,
+      "dispatched_sequences": [
+        "object-0,object-1",
+        "object-0,object-1"
+      ],
+      "mean_planning_time_ms": 1.7269
+    },
+    "SBR_horizon_mismatch_high_sigma": {
+      "runs": 2,
+      "true_revisit_rate": 0.25,
+      "true_revisit_completed": 0.5,
+      "ghost_created": 1.0,
+      "ghost_started": 0.5,
+      "ghost_completed": 0.5,
+      "pure_bg_ghost_created": 1.0,
+      "pure_bg_ghost_started": 0.5,
+      "pure_bg_ghost_completed": 0.5,
+      "true_source_loc_exceeded_created": 0.0,
+      "true_source_loc_exceeded_completed": 0.0,
+      "added_path_m": 7.809,
+      "realized_misjudgment_risk": 3.5,
+      "final_expected_bayes_risk": 0.3647,
+      "dispatched_sequences": [
+        "object-1,object-0",
+        "object-0,bg_fp-0"
+      ],
+      "mean_planning_time_ms": 3.1113
+    },
+    "SBR_horizon_mismatch_weak_corr": {
+      "runs": 2,
+      "true_revisit_rate": 0.5,
+      "true_revisit_completed": 1.0,
+      "ghost_created": 1.0,
+      "ghost_started": 0.0,
+      "ghost_completed": 0.0,
+      "pure_bg_ghost_created": 1.0,
+      "pure_bg_ghost_started": 0.0,
+      "pure_bg_ghost_completed": 0.0,
+      "true_source_loc_exceeded_created": 0.0,
+      "true_source_loc_exceeded_completed": 0.0,
+      "added_path_m": 8.499,
+      "realized_misjudgment_risk": 2.0,
+      "final_expected_bayes_risk": 0.4446,
+      "dispatched_sequences": [
+        "object-1,object-0",
+        "object-0,object-1"
+      ],
+      "mean_planning_time_ms": 5.7971
+    }
+  },
+  "dev2_loc_error_boundary": {
+    "B3": {
+      "runs": 2,
+      "true_revisit_rate": 0.0,
+      "true_revisit_completed": 0.0,
+      "ghost_created": 3.0,
+      "ghost_started": 2.0,
+      "ghost_completed": 1.5,
+      "pure_bg_ghost_created": 1.0,
+      "pure_bg_ghost_started": 1.0,
+      "pure_bg_ghost_completed": 0.5,
+      "true_source_loc_exceeded_created": 2.0,
+      "true_source_loc_exceeded_completed": 1.0,
+      "added_path_m": 5.981,
+      "realized_misjudgment_risk": 5.0,
+      "final_expected_bayes_risk": null,
+      "dispatched_sequences": [
+        "object-0,bg_fp-0",
+        "object-0,bg_fp-0"
+      ],
+      "mean_planning_time_ms": null
+    },
+    "B4": {
+      "runs": 2,
+      "true_revisit_rate": 0.0,
+      "true_revisit_completed": 0.0,
+      "ghost_created": 3.0,
+      "ghost_started": 1.5,
+      "ghost_completed": 1.0,
+      "pure_bg_ghost_created": 1.0,
+      "pure_bg_ghost_started": 0.5,
+      "pure_bg_ghost_completed": 0.0,
+      "true_source_loc_exceeded_created": 2.0,
+      "true_source_loc_exceeded_completed": 1.0,
+      "added_path_m": 3.16,
+      "realized_misjudgment_risk": 4.5,
+      "final_expected_bayes_risk": null,
+      "dispatched_sequences": [
+        "object-0,bg_fp-0",
+        "object-0"
+      ],
+      "mean_planning_time_ms": null
+    },
+    "SBR_1step_nominal": {
+      "runs": 2,
+      "true_revisit_rate": 0.0,
+      "true_revisit_completed": 0.0,
+      "ghost_created": 3.0,
+      "ghost_started": 1.5,
+      "ghost_completed": 0.5,
+      "pure_bg_ghost_created": 1.0,
+      "pure_bg_ghost_started": 0.0,
+      "pure_bg_ghost_completed": 0.0,
+      "true_source_loc_exceeded_created": 2.0,
+      "true_source_loc_exceeded_completed": 0.5,
+      "added_path_m": 9.063,
+      "realized_misjudgment_risk": 4.0,
+      "final_expected_bayes_risk": null,
+      "dispatched_sequences": [
+        "object-1",
+        "object-0,object-1"
+      ],
+      "mean_planning_time_ms": null
+    },
+    "SBR_1step_mismatch_overconf": {
+      "runs": 2,
+      "true_revisit_rate": 0.0,
+      "true_revisit_completed": 0.0,
+      "ghost_created": 3.0,
+      "ghost_started": 2.0,
+      "ghost_completed": 1.0,
+      "pure_bg_ghost_created": 1.0,
+      "pure_bg_ghost_started": 0.0,
+      "pure_bg_ghost_completed": 0.0,
+      "true_source_loc_exceeded_created": 2.0,
+      "true_source_loc_exceeded_completed": 1.0,
+      "added_path_m": 6.396,
+      "realized_misjudgment_risk": 4.0,
+      "final_expected_bayes_risk": null,
+      "dispatched_sequences": [
+        "object-0,object-1",
+        "object-0,object-1"
+      ],
+      "mean_planning_time_ms": null
+    },
+    "SBR_1step_mismatch_underconf": {
+      "runs": 2,
+      "true_revisit_rate": 0.0,
+      "true_revisit_completed": 0.0,
+      "ghost_created": 2.0,
+      "ghost_started": 2.0,
+      "ghost_completed": 0.5,
+      "pure_bg_ghost_created": 0.0,
+      "pure_bg_ghost_started": 0.0,
+      "pure_bg_ghost_completed": 0.0,
+      "true_source_loc_exceeded_created": 2.0,
+      "true_source_loc_exceeded_completed": 0.5,
+      "added_path_m": 8.791,
+      "realized_misjudgment_risk": 4.0,
+      "final_expected_bayes_risk": null,
+      "dispatched_sequences": [
+        "object-1,object-0",
+        "object-0,object-1"
+      ],
+      "mean_planning_time_ms": null
+    },
+    "SBR_1step_mismatch_high_sigma": {
+      "runs": 2,
+      "true_revisit_rate": 0.0,
+      "true_revisit_completed": 0.0,
+      "ghost_created": 3.0,
+      "ghost_started": 1.5,
+      "ghost_completed": 0.5,
+      "pure_bg_ghost_created": 1.0,
+      "pure_bg_ghost_started": 0.0,
+      "pure_bg_ghost_completed": 0.0,
+      "true_source_loc_exceeded_created": 2.0,
+      "true_source_loc_exceeded_completed": 0.5,
+      "added_path_m": 9.541,
+      "realized_misjudgment_risk": 4.0,
+      "final_expected_bayes_risk": null,
+      "dispatched_sequences": [
+        "object-1",
+        "object-0,object-1"
+      ],
+      "mean_planning_time_ms": null
+    },
+    "SBR_1step_mismatch_weak_corr": {
+      "runs": 2,
+      "true_revisit_rate": 0.0,
+      "true_revisit_completed": 0.0,
+      "ghost_created": 3.0,
+      "ghost_started": 1.5,
+      "ghost_completed": 0.5,
+      "pure_bg_ghost_created": 1.0,
+      "pure_bg_ghost_started": 0.0,
+      "pure_bg_ghost_completed": 0.0,
+      "true_source_loc_exceeded_created": 2.0,
+      "true_source_loc_exceeded_completed": 0.5,
+      "added_path_m": 9.429,
+      "realized_misjudgment_risk": 4.0,
+      "final_expected_bayes_risk": null,
+      "dispatched_sequences": [
+        "object-1",
+        "object-0,object-1"
+      ],
+      "mean_planning_time_ms": null
+    },
+    "SBR_horizon_nominal": {
+      "runs": 2,
+      "true_revisit_rate": 0.0,
+      "true_revisit_completed": 0.0,
+      "ghost_created": 3.0,
+      "ghost_started": 2.0,
+      "ghost_completed": 1.0,
+      "pure_bg_ghost_created": 1.0,
+      "pure_bg_ghost_started": 0.0,
+      "pure_bg_ghost_completed": 0.0,
+      "true_source_loc_exceeded_created": 2.0,
+      "true_source_loc_exceeded_completed": 1.0,
+      "added_path_m": 7.743,
+      "realized_misjudgment_risk": 4.0,
+      "final_expected_bayes_risk": 0.1922,
+      "dispatched_sequences": [
+        "object-0,object-1",
+        "object-0,object-1"
+      ],
+      "mean_planning_time_ms": 3.8363
+    },
+    "SBR_horizon_mismatch_overconf": {
+      "runs": 2,
+      "true_revisit_rate": 0.0,
+      "true_revisit_completed": 0.0,
+      "ghost_created": 3.0,
+      "ghost_started": 2.0,
+      "ghost_completed": 1.0,
+      "pure_bg_ghost_created": 1.0,
+      "pure_bg_ghost_started": 0.0,
+      "pure_bg_ghost_completed": 0.0,
+      "true_source_loc_exceeded_created": 2.0,
+      "true_source_loc_exceeded_completed": 1.0,
+      "added_path_m": 7.743,
+      "realized_misjudgment_risk": 4.0,
+      "final_expected_bayes_risk": 0.1922,
+      "dispatched_sequences": [
+        "object-0,object-1",
+        "object-0,object-1"
+      ],
+      "mean_planning_time_ms": 4.4668
+    },
+    "SBR_horizon_mismatch_underconf": {
+      "runs": 2,
+      "true_revisit_rate": 0.0,
+      "true_revisit_completed": 0.0,
+      "ghost_created": 2.0,
+      "ghost_started": 2.0,
+      "ghost_completed": 0.5,
+      "pure_bg_ghost_created": 0.0,
+      "pure_bg_ghost_started": 0.0,
+      "pure_bg_ghost_completed": 0.0,
+      "true_source_loc_exceeded_created": 2.0,
+      "true_source_loc_exceeded_completed": 0.5,
+      "added_path_m": 9.885,
+      "realized_misjudgment_risk": 4.0,
+      "final_expected_bayes_risk": 0.1925,
+      "dispatched_sequences": [
+        "object-1,object-0",
+        "object-0,object-1"
+      ],
+      "mean_planning_time_ms": 5.2235
+    },
+    "SBR_horizon_mismatch_high_sigma": {
+      "runs": 2,
+      "true_revisit_rate": 0.0,
+      "true_revisit_completed": 0.0,
+      "ghost_created": 3.0,
+      "ghost_started": 2.0,
+      "ghost_completed": 1.0,
+      "pure_bg_ghost_created": 1.0,
+      "pure_bg_ghost_started": 0.0,
+      "pure_bg_ghost_completed": 0.0,
+      "true_source_loc_exceeded_created": 2.0,
+      "true_source_loc_exceeded_completed": 1.0,
+      "added_path_m": 7.752,
+      "realized_misjudgment_risk": 4.0,
+      "final_expected_bayes_risk": 0.2472,
+      "dispatched_sequences": [
+        "object-0,object-1",
+        "object-0,object-1"
+      ],
+      "mean_planning_time_ms": 5.7161
+    },
+    "SBR_horizon_mismatch_weak_corr": {
+      "runs": 2,
+      "true_revisit_rate": 0.0,
+      "true_revisit_completed": 0.0,
+      "ghost_created": 3.0,
+      "ghost_started": 1.5,
+      "ghost_completed": 1.0,
+      "pure_bg_ghost_created": 1.0,
+      "pure_bg_ghost_started": 0.0,
+      "pure_bg_ghost_completed": 0.0,
+      "true_source_loc_exceeded_created": 2.0,
+      "true_source_loc_exceeded_completed": 1.0,
+      "added_path_m": 3.897,
+      "realized_misjudgment_risk": 4.0,
+      "final_expected_bayes_risk": 0.2446,
+      "dispatched_sequences": [
+        "object-0,object-1",
+        "object-0"
+      ],
+      "mean_planning_time_ms": 4.7719
+    }
+  },
+  "dev3_equal_dist_obs_quality": {
+    "B3": {
+      "runs": 2,
+      "true_revisit_rate": 0.5,
+      "true_revisit_completed": 1.0,
+      "ghost_created": 0.0,
+      "ghost_started": 0.0,
+      "ghost_completed": 0.0,
+      "pure_bg_ghost_created": 0.0,
+      "pure_bg_ghost_started": 0.0,
+      "pure_bg_ghost_completed": 0.0,
+      "true_source_loc_exceeded_created": 0.0,
+      "true_source_loc_exceeded_completed": 0.0,
+      "added_path_m": 3.377,
+      "realized_misjudgment_risk": 2.0,
+      "final_expected_bayes_risk": null,
+      "dispatched_sequences": [
+        "object-1,object-0",
+        "object-1,object-0"
+      ],
+      "mean_planning_time_ms": null
+    },
+    "B4": {
+      "runs": 2,
+      "true_revisit_rate": 0.5,
+      "true_revisit_completed": 1.0,
+      "ghost_created": 0.0,
+      "ghost_started": 0.0,
+      "ghost_completed": 0.0,
+      "pure_bg_ghost_created": 0.0,
+      "pure_bg_ghost_started": 0.0,
+      "pure_bg_ghost_completed": 0.0,
+      "true_source_loc_exceeded_created": 0.0,
+      "true_source_loc_exceeded_completed": 0.0,
+      "added_path_m": 1.932,
+      "realized_misjudgment_risk": 2.0,
+      "final_expected_bayes_risk": null,
+      "dispatched_sequences": [
+        "object-0",
+        "object-0"
+      ],
+      "mean_planning_time_ms": null
+    },
+    "SBR_1step_nominal": {
+      "runs": 2,
+      "true_revisit_rate": 0.5,
+      "true_revisit_completed": 1.0,
+      "ghost_created": 0.0,
+      "ghost_started": 0.0,
+      "ghost_completed": 0.0,
+      "pure_bg_ghost_created": 0.0,
+      "pure_bg_ghost_started": 0.0,
+      "pure_bg_ghost_completed": 0.0,
+      "true_source_loc_exceeded_created": 0.0,
+      "true_source_loc_exceeded_completed": 0.0,
+      "added_path_m": 1.562,
+      "realized_misjudgment_risk": 2.0,
+      "final_expected_bayes_risk": null,
+      "dispatched_sequences": [
+        "object-1",
+        "object-1"
+      ],
+      "mean_planning_time_ms": null
+    },
+    "SBR_1step_mismatch_overconf": {
+      "runs": 2,
+      "true_revisit_rate": 0.5,
+      "true_revisit_completed": 1.0,
+      "ghost_created": 0.0,
+      "ghost_started": 0.0,
+      "ghost_completed": 0.0,
+      "pure_bg_ghost_created": 0.0,
+      "pure_bg_ghost_started": 0.0,
+      "pure_bg_ghost_completed": 0.0,
+      "true_source_loc_exceeded_created": 0.0,
+      "true_source_loc_exceeded_completed": 0.0,
+      "added_path_m": 1.934,
+      "realized_misjudgment_risk": 2.0,
+      "final_expected_bayes_risk": null,
+      "dispatched_sequences": [
+        "object-1",
+        "object-0"
+      ],
+      "mean_planning_time_ms": null
+    },
+    "SBR_1step_mismatch_underconf": {
+      "runs": 2,
+      "true_revisit_rate": 0.5,
+      "true_revisit_completed": 1.0,
+      "ghost_created": 0.0,
+      "ghost_started": 0.0,
+      "ghost_completed": 0.0,
+      "pure_bg_ghost_created": 0.0,
+      "pure_bg_ghost_started": 0.0,
+      "pure_bg_ghost_completed": 0.0,
+      "true_source_loc_exceeded_created": 0.0,
+      "true_source_loc_exceeded_completed": 0.0,
+      "added_path_m": 3.837,
+      "realized_misjudgment_risk": 2.0,
+      "final_expected_bayes_risk": null,
+      "dispatched_sequences": [
+        "object-0,object-1",
+        "object-0,object-1"
+      ],
+      "mean_planning_time_ms": null
+    },
+    "SBR_1step_mismatch_high_sigma": {
+      "runs": 2,
+      "true_revisit_rate": 0.5,
+      "true_revisit_completed": 1.0,
+      "ghost_created": 0.0,
+      "ghost_started": 0.0,
+      "ghost_completed": 0.0,
+      "pure_bg_ghost_created": 0.0,
+      "pure_bg_ghost_started": 0.0,
+      "pure_bg_ghost_completed": 0.0,
+      "true_source_loc_exceeded_created": 0.0,
+      "true_source_loc_exceeded_completed": 0.0,
+      "added_path_m": 1.563,
+      "realized_misjudgment_risk": 2.0,
+      "final_expected_bayes_risk": null,
+      "dispatched_sequences": [
+        "object-1",
+        "object-1"
+      ],
+      "mean_planning_time_ms": null
+    },
+    "SBR_1step_mismatch_weak_corr": {
+      "runs": 2,
+      "true_revisit_rate": 0.5,
+      "true_revisit_completed": 1.0,
+      "ghost_created": 0.0,
+      "ghost_started": 0.0,
+      "ghost_completed": 0.0,
+      "pure_bg_ghost_created": 0.0,
+      "pure_bg_ghost_started": 0.0,
+      "pure_bg_ghost_completed": 0.0,
+      "true_source_loc_exceeded_created": 0.0,
+      "true_source_loc_exceeded_completed": 0.0,
+      "added_path_m": 2.331,
+      "realized_misjudgment_risk": 2.0,
+      "final_expected_bayes_risk": null,
+      "dispatched_sequences": [
+        "object-1",
+        "object-1"
+      ],
+      "mean_planning_time_ms": null
+    },
+    "SBR_horizon_nominal": {
+      "runs": 2,
+      "true_revisit_rate": 0.5,
+      "true_revisit_completed": 1.0,
+      "ghost_created": 0.0,
+      "ghost_started": 0.0,
+      "ghost_completed": 0.0,
+      "pure_bg_ghost_created": 0.0,
+      "pure_bg_ghost_started": 0.0,
+      "pure_bg_ghost_completed": 0.0,
+      "true_source_loc_exceeded_created": 0.0,
+      "true_source_loc_exceeded_completed": 0.0,
+      "added_path_m": 3.236,
+      "realized_misjudgment_risk": 2.0,
+      "final_expected_bayes_risk": 0.4376,
+      "dispatched_sequences": [
+        "object-1,object-0",
+        "object-1"
+      ],
+      "mean_planning_time_ms": 9.9611
+    },
+    "SBR_horizon_mismatch_overconf": {
+      "runs": 2,
+      "true_revisit_rate": 0.5,
+      "true_revisit_completed": 1.0,
+      "ghost_created": 0.0,
+      "ghost_started": 0.0,
+      "ghost_completed": 0.0,
+      "pure_bg_ghost_created": 0.0,
+      "pure_bg_ghost_started": 0.0,
+      "pure_bg_ghost_completed": 0.0,
+      "true_source_loc_exceeded_created": 0.0,
+      "true_source_loc_exceeded_completed": 0.0,
+      "added_path_m": 2.297,
+      "realized_misjudgment_risk": 2.0,
+      "final_expected_bayes_risk": 0.4547,
+      "dispatched_sequences": [
+        "object-1",
+        "object-1"
+      ],
+      "mean_planning_time_ms": 11.0943
+    },
+    "SBR_horizon_mismatch_underconf": {
+      "runs": 2,
+      "true_revisit_rate": 0.5,
+      "true_revisit_completed": 1.0,
+      "ghost_created": 0.0,
+      "ghost_started": 0.0,
+      "ghost_completed": 0.0,
+      "pure_bg_ghost_created": 0.0,
+      "pure_bg_ghost_started": 0.0,
+      "pure_bg_ghost_completed": 0.0,
+      "true_source_loc_exceeded_created": 0.0,
+      "true_source_loc_exceeded_completed": 0.0,
+      "added_path_m": 4.578,
+      "realized_misjudgment_risk": 2.0,
+      "final_expected_bayes_risk": 0.17,
+      "dispatched_sequences": [
+        "object-0,object-1",
+        "object-0,object-1"
+      ],
+      "mean_planning_time_ms": 5.7084
+    },
+    "SBR_horizon_mismatch_high_sigma": {
+      "runs": 2,
+      "true_revisit_rate": 0.5,
+      "true_revisit_completed": 1.0,
+      "ghost_created": 0.0,
+      "ghost_started": 0.0,
+      "ghost_completed": 0.0,
+      "pure_bg_ghost_created": 0.0,
+      "pure_bg_ghost_started": 0.0,
+      "pure_bg_ghost_completed": 0.0,
+      "true_source_loc_exceeded_created": 0.0,
+      "true_source_loc_exceeded_completed": 0.0,
+      "added_path_m": 3.237,
+      "realized_misjudgment_risk": 2.0,
+      "final_expected_bayes_risk": 0.5719,
+      "dispatched_sequences": [
+        "object-1,object-0",
+        "object-1"
+      ],
+      "mean_planning_time_ms": 9.8148
+    },
+    "SBR_horizon_mismatch_weak_corr": {
+      "runs": 2,
+      "true_revisit_rate": 0.5,
+      "true_revisit_completed": 1.0,
+      "ghost_created": 0.0,
+      "ghost_started": 0.0,
+      "ghost_completed": 0.0,
+      "pure_bg_ghost_created": 0.0,
+      "pure_bg_ghost_started": 0.0,
+      "pure_bg_ghost_completed": 0.0,
+      "true_source_loc_exceeded_created": 0.0,
+      "true_source_loc_exceeded_completed": 0.0,
+      "added_path_m": 3.583,
+      "realized_misjudgment_risk": 2.0,
+      "final_expected_bayes_risk": 0.4411,
+      "dispatched_sequences": [
+        "object-1,object-0",
+        "object-1"
+      ],
+      "mean_planning_time_ms": 11.3731
+    }
+  },
+  "dev4_opportunity_cost": {
+    "B3": {
+      "runs": 2,
+      "true_revisit_rate": 0.6667,
+      "true_revisit_completed": 2.0,
+      "ghost_created": 0.0,
+      "ghost_started": 0.0,
+      "ghost_completed": 0.0,
+      "pure_bg_ghost_created": 0.0,
+      "pure_bg_ghost_started": 0.0,
+      "pure_bg_ghost_completed": 0.0,
+      "true_source_loc_exceeded_created": 0.0,
+      "true_source_loc_exceeded_completed": 0.0,
+      "added_path_m": 6.476,
+      "realized_misjudgment_risk": 2.0,
+      "final_expected_bayes_risk": null,
+      "dispatched_sequences": [
+        "object-near-0,object-near-1,object-far",
+        "object-near-0,object-near-1,object-far"
+      ],
+      "mean_planning_time_ms": null
+    },
+    "B4": {
+      "runs": 2,
+      "true_revisit_rate": 0.5,
+      "true_revisit_completed": 1.5,
+      "ghost_created": 0.0,
+      "ghost_started": 0.0,
+      "ghost_completed": 0.0,
+      "pure_bg_ghost_created": 0.0,
+      "pure_bg_ghost_started": 0.0,
+      "pure_bg_ghost_completed": 0.0,
+      "true_source_loc_exceeded_created": 0.0,
+      "true_source_loc_exceeded_completed": 0.0,
+      "added_path_m": 0.456,
+      "realized_misjudgment_risk": 3.0,
+      "final_expected_bayes_risk": null,
+      "dispatched_sequences": [
+        "object-near-1",
+        "object-near-0,object-near-1"
+      ],
+      "mean_planning_time_ms": null
+    },
+    "SBR_1step_nominal": {
+      "runs": 2,
+      "true_revisit_rate": 0.1666,
+      "true_revisit_completed": 0.5,
+      "ghost_created": 0.0,
+      "ghost_started": 0.0,
+      "ghost_completed": 0.0,
+      "pure_bg_ghost_created": 0.0,
+      "pure_bg_ghost_started": 0.0,
+      "pure_bg_ghost_completed": 0.0,
+      "true_source_loc_exceeded_created": 0.0,
+      "true_source_loc_exceeded_completed": 0.0,
+      "added_path_m": 5.559,
+      "realized_misjudgment_risk": 5.0,
+      "final_expected_bayes_risk": null,
+      "dispatched_sequences": [
+        "object-far,object-near-1",
+        "object-far,object-near-1"
+      ],
+      "mean_planning_time_ms": null
+    },
+    "SBR_1step_mismatch_overconf": {
+      "runs": 2,
+      "true_revisit_rate": 0.1666,
+      "true_revisit_completed": 0.5,
+      "ghost_created": 0.0,
+      "ghost_started": 0.0,
+      "ghost_completed": 0.0,
+      "pure_bg_ghost_created": 0.0,
+      "pure_bg_ghost_started": 0.0,
+      "pure_bg_ghost_completed": 0.0,
+      "true_source_loc_exceeded_created": 0.0,
+      "true_source_loc_exceeded_completed": 0.0,
+      "added_path_m": 5.503,
+      "realized_misjudgment_risk": 5.0,
+      "final_expected_bayes_risk": null,
+      "dispatched_sequences": [
+        "object-far",
+        "object-far"
+      ],
+      "mean_planning_time_ms": null
+    },
+    "SBR_1step_mismatch_underconf": {
+      "runs": 2,
+      "true_revisit_rate": 0.3333,
+      "true_revisit_completed": 1.0,
+      "ghost_created": 0.0,
+      "ghost_started": 0.0,
+      "ghost_completed": 0.0,
+      "pure_bg_ghost_created": 0.0,
+      "pure_bg_ghost_started": 0.0,
+      "pure_bg_ghost_completed": 0.0,
+      "true_source_loc_exceeded_created": 0.0,
+      "true_source_loc_exceeded_completed": 0.0,
+      "added_path_m": 0.499,
+      "realized_misjudgment_risk": 4.0,
+      "final_expected_bayes_risk": null,
+      "dispatched_sequences": [
+        "object-near-0,object-near-1",
+        "object-near-1"
+      ],
+      "mean_planning_time_ms": null
+    },
+    "SBR_1step_mismatch_high_sigma": {
+      "runs": 2,
+      "true_revisit_rate": 0.1666,
+      "true_revisit_completed": 0.5,
+      "ghost_created": 0.0,
+      "ghost_started": 0.0,
+      "ghost_completed": 0.0,
+      "pure_bg_ghost_created": 0.0,
+      "pure_bg_ghost_started": 0.0,
+      "pure_bg_ghost_completed": 0.0,
+      "true_source_loc_exceeded_created": 0.0,
+      "true_source_loc_exceeded_completed": 0.0,
+      "added_path_m": 5.566,
+      "realized_misjudgment_risk": 5.0,
+      "final_expected_bayes_risk": null,
+      "dispatched_sequences": [
+        "object-far,object-near-1",
+        "object-far,object-near-1"
+      ],
+      "mean_planning_time_ms": null
+    },
+    "SBR_1step_mismatch_weak_corr": {
+      "runs": 2,
+      "true_revisit_rate": 0.1666,
+      "true_revisit_completed": 0.5,
+      "ghost_created": 0.0,
+      "ghost_started": 0.0,
+      "ghost_completed": 0.0,
+      "pure_bg_ghost_created": 0.0,
+      "pure_bg_ghost_started": 0.0,
+      "pure_bg_ghost_completed": 0.0,
+      "true_source_loc_exceeded_created": 0.0,
+      "true_source_loc_exceeded_completed": 0.0,
+      "added_path_m": 5.502,
+      "realized_misjudgment_risk": 5.0,
+      "final_expected_bayes_risk": null,
+      "dispatched_sequences": [
+        "object-far",
+        "object-far,object-near-1"
+      ],
+      "mean_planning_time_ms": null
+    },
+    "SBR_horizon_nominal": {
+      "runs": 2,
+      "true_revisit_rate": 0.3333,
+      "true_revisit_completed": 1.0,
+      "ghost_created": 0.0,
+      "ghost_started": 0.0,
+      "ghost_completed": 0.0,
+      "pure_bg_ghost_created": 0.0,
+      "pure_bg_ghost_started": 0.0,
+      "pure_bg_ghost_completed": 0.0,
+      "true_source_loc_exceeded_created": 0.0,
+      "true_source_loc_exceeded_completed": 0.0,
+      "added_path_m": 6.249,
+      "realized_misjudgment_risk": 4.0,
+      "final_expected_bayes_risk": 0.9361,
+      "dispatched_sequences": [
+        "object-far,object-near-1",
+        "object-far,object-near-1"
+      ],
+      "mean_planning_time_ms": 8.9779
+    },
+    "SBR_horizon_mismatch_overconf": {
+      "runs": 2,
+      "true_revisit_rate": 0.3333,
+      "true_revisit_completed": 1.0,
+      "ghost_created": 0.0,
+      "ghost_started": 0.0,
+      "ghost_completed": 0.0,
+      "pure_bg_ghost_created": 0.0,
+      "pure_bg_ghost_started": 0.0,
+      "pure_bg_ghost_completed": 0.0,
+      "true_source_loc_exceeded_created": 0.0,
+      "true_source_loc_exceeded_completed": 0.0,
+      "added_path_m": 5.974,
+      "realized_misjudgment_risk": 4.0,
+      "final_expected_bayes_risk": 0.3345,
+      "dispatched_sequences": [
+        "object-far",
+        "object-far"
+      ],
+      "mean_planning_time_ms": 7.1944
+    },
+    "SBR_horizon_mismatch_underconf": {
+      "runs": 2,
+      "true_revisit_rate": 0.6667,
+      "true_revisit_completed": 2.0,
+      "ghost_created": 0.0,
+      "ghost_started": 0.0,
+      "ghost_completed": 0.0,
+      "pure_bg_ghost_created": 0.0,
+      "pure_bg_ghost_started": 0.0,
+      "pure_bg_ghost_completed": 0.0,
+      "true_source_loc_exceeded_created": 0.0,
+      "true_source_loc_exceeded_completed": 0.0,
+      "added_path_m": 3.885,
+      "realized_misjudgment_risk": 2.0,
+      "final_expected_bayes_risk": 0.4959,
+      "dispatched_sequences": [
+        "object-near-0,object-far,object-near-1",
+        "object-near-0,object-near-1"
+      ],
+      "mean_planning_time_ms": 7.3253
+    },
+    "SBR_horizon_mismatch_high_sigma": {
+      "runs": 2,
+      "true_revisit_rate": 0.3333,
+      "true_revisit_completed": 1.0,
+      "ghost_created": 0.0,
+      "ghost_started": 0.0,
+      "ghost_completed": 0.0,
+      "pure_bg_ghost_created": 0.0,
+      "pure_bg_ghost_started": 0.0,
+      "pure_bg_ghost_completed": 0.0,
+      "true_source_loc_exceeded_created": 0.0,
+      "true_source_loc_exceeded_completed": 0.0,
+      "added_path_m": 6.255,
+      "realized_misjudgment_risk": 4.0,
+      "final_expected_bayes_risk": 1.0463,
+      "dispatched_sequences": [
+        "object-far,object-near-1",
+        "object-far,object-near-1"
+      ],
+      "mean_planning_time_ms": 9.02
+    },
+    "SBR_horizon_mismatch_weak_corr": {
+      "runs": 2,
+      "true_revisit_rate": 0.5,
+      "true_revisit_completed": 1.5,
+      "ghost_created": 0.0,
+      "ghost_started": 0.0,
+      "ghost_completed": 0.0,
+      "pure_bg_ghost_created": 0.0,
+      "pure_bg_ghost_started": 0.0,
+      "pure_bg_ghost_completed": 0.0,
+      "true_source_loc_exceeded_created": 0.0,
+      "true_source_loc_exceeded_completed": 0.0,
+      "added_path_m": 3.576,
+      "realized_misjudgment_risk": 3.0,
+      "final_expected_bayes_risk": 0.8014,
+      "dispatched_sequences": [
+        "object-near-0,object-near-1",
+        "object-far,object-near-1"
+      ],
+      "mean_planning_time_ms": 7.9487
+    }
+  }
+}

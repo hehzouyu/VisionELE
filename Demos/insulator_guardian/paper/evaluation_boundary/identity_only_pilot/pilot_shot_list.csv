@@ -1,0 +1,9 @@
+phase,layout_id,anonymous_task_key,planned_visit_id,station_id,slot_id,capture_role,station_condition,required_action,nominal_x_m,nominal_y_m,nominal_z_m,nominal_yaw_deg,nominal_pitch_deg,nominal_roll_deg,allowed_translation_m,allowed_rotation_deg
+pilot,L01,T01,V01,S01,P01,primary,clear_front,capture,,,,,,,,
+pilot,L01,T02,V02,S02,P02,primary,oblique,capture,,,,,,,,
+pilot,L01,T03,V03,S03,P03,primary,preset_occlusion,capture,,,,,,,,
+pilot,L02,T04,V04,S01,P04,primary,clear_front_swapped_entities,capture,,,,,,,,
+pilot,L02,T05,V05,S02,P05,primary,oblique_near_neighbor,capture,,,,,,,,
+pilot,L02,T06,V06,S03,P06,primary,preset_occlusion_background,capture,,,,,,,,
+pilot,L01,T07,V07,S01,D01,diagnostic,planned_no_exposure,record_no_trigger,,,,,,,,
+pilot,L02,T08,V08,S04,D02,diagnostic,outside_captured_station_set,record_unsupported_without_borrowing,,,,,,,,

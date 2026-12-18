@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "source": "simulation",
+  "dataset": "synthetic_fixture",
+  "code_version": "test-fixture",
+  "inference": {"generator": "handwritten_unit_test"},
+  "weights": null,
+  "frames": [
+    {
+      "media_id": "corridor-01",
+      "pose": [3.0, 4.0, 0.0],
+      "event": {
+        "event_id": "96f102b1a6d0b7623550846f273c756144df13d7e2f267483f4e693155f8edb9",
+        "frame_id": 1,
+        "timestamp": null,
+        "detections": [
+          {"class_id": 2, "confidence": 0.9, "bbox": [300, 200, 340, 240], "world_xy": [6, 4]}
+        ]
+      }
+    },
+    {
+      "media_id": "corridor-01",
+      "pose": [3.0, 4.0, 0.0],
+      "event": {
+        "event_id": "eca53212c3a2e150277ccc1c6c12cc62a40023d33b6c27f1f4ead281401f56fc",
+        "frame_id": 2,
+        "timestamp": null,
+        "timestamp_s": 0.1,
+        "detections": []
+      }
+    }
+  ]
+}

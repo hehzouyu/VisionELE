@@ -1,0 +1,17 @@
+version: stage6_dev_v1
+development_seeds: [71, 83, 401, 419, 443, 467]
+reserved_future_confirmation_seeds: [6101, 6102, 6103, 6104, 6105, 6106, 6107, 6108, 6109, 6110, 6111, 6112, 6113, 6114, 6115, 6116, 6117, 6118, 6119, 6120, 6121, 6122, 6123, 6124]
+scenarios: [medium_synthetic_error, correlated_fp]
+methods: [B0, B3, B4]
+arms:
+  reference: {}
+  horizon_only:
+    mission: {max_steps: 240}
+  task_deadline_only:
+    scheduler:
+      target_lifecycle: {task_timeout_s: 35.0}
+review_gate:
+  scope: Development screen, not efficacy or statistical significance
+  minimum_b4_completion_gain_per_scenario: 0.10
+  maximum_b4_ghost_completion_increase_per_scenario: 0.10
+  requires_b4_to_keep_positive_completion_advantage_over_b3: true

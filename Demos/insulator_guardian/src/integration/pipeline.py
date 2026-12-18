@@ -27,6 +27,7 @@ from ..utils.config import cfg_get, resolve_path
 from ..utils.io import append_jsonl, date_tag, ensure_dir, iso_now, new_id, percentile, save_json
 from ..utils.logger import get_logger
 from .coords import CameraModel, fill_world_xy, world_to_pixel
+from .detection_cache import CacheReplay
 from .schema import Detection, DetectionEvent, TaskPoint, VelocityCommand
 from .triangulation import DefectTriangulator, TriangulationConfig
 
@@ -42,6 +43,7 @@ class Frame:
     image: Any = None
     pose: tuple[float, float, float] = (0.0, 0.0, 0.0)
     timestamp: str = field(default_factory=iso_now)
+    timestamp_s: float | None = None
 
 
 @dataclass(eq=False)
@@ -119,10 +121,22 @@ class InspectionPipeline:
         inspect_points: Iterable[Sequence[float]] | None = None,
         triangulator: DefectTriangulator | None = None,
         visual_tracker: VisualTracker | None = None,
+        replay: CacheReplay | None = None,
     ):
+        if detector is not None and replay is not None:
+            raise ValueError("configure either a detector or a cache replay")
         self.map = gridmap
         self.planner = planner or Planner(gridmap)
-        self.scheduler = scheduler or InspectionScheduler(gridmap=gridmap)
+        self.scheduler = scheduler or InspectionScheduler(
+            gridmap=gridmap, stream_id=replay.stream_id if replay is not None else None,
+        )
+        if self.scheduler.cfg.policy != "fifo":
+            self.scheduler.set_map(self.planner.planning_map)
+            self.scheduler.set_route_estimator(self.planner.estimate_route_length, self.planner.dwa_cfg.v_max)
+        self._lifecycle_log_cursor = 0
+        self._dispatch_log_cursor = 0
+        self._dwell_task: str | None = None
+        self._dwell_elapsed = 0.0
         # 预设巡检点：reset() 时重新入队，保证复位后还能从头复现整条链路
         self.inspect_points: list[tuple[float, float]] = [
             (float(p[0]), float(p[1])) for p in (inspect_points or [])
@@ -130,6 +144,7 @@ class InspectionPipeline:
         if self.inspect_points:
             self.scheduler.add_inspection_points(self.inspect_points)
         self.detector = detector
+        self.replay = replay
         self.camera = camera or CameraModel()
         self.triangulator = triangulator
         self.visual_tracker = visual_tracker
@@ -159,6 +174,7 @@ class InspectionPipeline:
         inspect_points: Iterable[Sequence[float]] | None = None,
         ledger_path: str | Path | None = _DEFAULT_LEDGER,
         logger=None,
+        replay: CacheReplay | None = None,
     ) -> "InspectionPipeline":
         map_cfg = decision_cfg.get("map", {}) or {}
         robot_radius = float(map_cfg.get("robot_radius", 0.3))
@@ -168,7 +184,10 @@ class InspectionPipeline:
             dwa_cfg=DWAConfig.from_dict(decision_cfg.get("dwa"), robot_radius=robot_radius),
             planner_cfg=PlannerConfig.from_dict(decision_cfg.get("planner")),
         )
-        scheduler = InspectionScheduler(SchedulerConfig.from_dict(decision_cfg.get("scheduler")), gridmap)
+        scheduler = InspectionScheduler(
+            SchedulerConfig.from_dict(decision_cfg.get("scheduler")), gridmap,
+            stream_id=replay.stream_id if replay is not None else None,
+        )
         # 复检机位与全局规划器共用同一张膨胀地图（robot_radius + safety_margin），避免机位落入规划禁区
         scheduler.set_map(planner.planning_map)
 
@@ -198,6 +217,7 @@ class InspectionPipeline:
             inspect_points=inspect_points,
             triangulator=DefectTriangulator(camera, triangulation_cfg) if triangulation_cfg.enabled else None,
             visual_tracker=visual_tracker,
+            replay=replay,
         )
 
     # ------------------------------------------------------------------ 单步
@@ -207,9 +227,12 @@ class InspectionPipeline:
             image=None,
             pose=self.robot.pose,
             timestamp=iso_now(),
+            timestamp_s=(self.step_index * self.dt if self.scheduler.lifecycle is not None else None),
         )
 
     def detect(self, frame: Frame) -> list[Detection]:
+        if self.replay is not None:
+            return self.replay.read(frame.frame_id).event.detections
         if self.detector is None:
             return []
         return list(self.detector(frame))
@@ -235,43 +258,70 @@ class InspectionPipeline:
         )
 
     def process(self, frame: Frame) -> tuple[DetectionEvent, list[TaskPoint]]:
-        detections = self.detect(frame)
+        if self.replay is None:
+            event = DetectionEvent(frame_id=frame.frame_id, timestamp=frame.timestamp,
+                                   detections=self.detect(frame), timestamp_s=frame.timestamp_s)
+            if self.scheduler.lifecycle is not None:
+                event.event_id = f"{self.scheduler.lifecycle.stream_id}:frame:{frame.frame_id}"
+            observation_pose = frame.pose
+            station = None
+        else:
+            cached = self.replay.read(frame.frame_id)
+            event = cached.event
+            observation_pose = cached.pose
+            station = cached.observation_station
         if self.visual_tracker is not None:
-            detections = [replace(det, visual_track_id=None) for det in detections]
-            self.visual_tracker.update(frame.frame_id, frame.image, detections)
-        event = DetectionEvent(frame_id=frame.frame_id, timestamp=frame.timestamp, detections=detections)
-        if detections:
-            fill_world_xy(event, self.camera, frame.pose, project_defects=self.triangulator is None)
-        if self.triangulator is not None:
-            self.triangulator.update(event, frame.pose, self.scheduler.cfg.defect_confidence)
+            if self.replay is None or frame.image is not None:
+                event.detections = [replace(det, visual_track_id=None) for det in event.detections]
+                self.visual_tracker.update(frame.frame_id, frame.image, event.detections)
+            else:
+                self.visual_tracker.update(frame.frame_id, None, [])
+        if observation_pose is not None:
+            if event.detections:
+                fill_world_xy(event, self.camera, observation_pose, project_defects=self.triangulator is None)
+            if self.triangulator is not None:
+                self.triangulator.update(event, observation_pose, self.scheduler.cfg.defect_confidence)
+
+        def visible(x: float, y: float) -> bool:
+            return observation_pose is not None and self._point_in_fov(observation_pose, x, y)
+
         created = self.scheduler.submit(
             event,
-            current_pose=frame.pose,
-            is_in_fov=lambda x, y: self._point_in_fov(frame.pose, x, y),
+            current_pose=observation_pose,
+            is_in_fov=visible if observation_pose is not None else None,
+            observation_station=station,
         )
         cancelled = self.scheduler.pop_cancelled()
-        if detections:
+        if event.detections:
             self.events.append(event)
             self._ledger({
                 "type": "detection_event",
                 "event": event.to_dict(),
-                "pose": list(frame.pose),
+                "pose": list(observation_pose) if observation_pose is not None else None,
+                **({"observation_station": station} if station is not None else {}),
             })
             for task in created:
                 self._ledger({"type": "task_created", "event_id": event.event_id, "task": task.to_dict()})
         for ctask in cancelled:
             self._ledger({"type": "task_cancelled", "frame_id": frame.frame_id, "task": ctask.to_dict()})
+        self._flush_lifecycle_log()
         return event, created
 
     def tick(self, frame: Frame | None = None) -> StepRecord:
         self.step_index += 1
         cycle_t0 = time.perf_counter()
 
-        task = self.scheduler.next_task()
-        if task is not None:
-            self.planner.set_goal(task)
-
+        routed = self.scheduler.cfg.policy != "fifo"
         t0 = time.perf_counter()
+        task = self.scheduler.next_task(self.robot.pose) if routed else self.scheduler.next_task()
+        if task is not None:
+            self.scheduler.start_task(task)
+            self.planner.set_goal(task)
+        elif routed and self.planner.goal is not None:
+            self.planner.clear_goal()
+
+        if not routed:
+            t0 = time.perf_counter()
         command = self.planner.step(self.robot.pose, self.dt)
         decision_ms = (time.perf_counter() - t0) * 1000.0
         self.robot.apply(command, self.dt)
@@ -288,12 +338,17 @@ class InspectionPipeline:
                 self.planner.clear_goal()
             else:
                 dist = math.hypot(task.x - self.robot.x, task.y - self.robot.y)
-                if self.planner.arrived or dist <= self.goal_tolerance:
-                    completed = task
-                    self.scheduler.complete(task)
-                    self.completed.append(task)
-                    self.planner.clear_goal()
-                    self._ledger({"type": "task_completed", "task": task.to_dict()})
+                reached = self.planner.arrived or dist <= self.goal_tolerance
+                if not reached and self._dwell_task == task.task_id:
+                    self._dwell_elapsed = 0.0
+                if reached and self._observation_finished(task, command):
+                    if self.scheduler.complete(task):
+                        completed = task
+                        self.completed.append(task)
+                        self.planner.clear_goal()
+                        self._ledger({"type": "task_completed", "task": task.to_dict()})
+        self._flush_lifecycle_log()
+        self._flush_dispatch_log()
 
         record = StepRecord(
             step=self.step_index,
@@ -326,10 +381,16 @@ class InspectionPipeline:
             record = self.tick()
             if on_step is not None:
                 on_step(record)
-            done = self.scheduler.next_task() is None and self.planner.goal is None
+            if self.scheduler.cfg.policy == "fifo":
+                done = self.scheduler.next_task() is None and self.planner.goal is None
+            else:
+                done = record.task is None and not record.created_tasks and self.planner.goal is None
             idle_ticks = idle_ticks + 1 if done else 0
             if idle_ticks >= 3:      # 连续几拍都没有任务，收工
                 break
+        if self.step_index >= limit and self.scheduler.lifecycle is not None:
+            self.scheduler.timeout_pending_tasks("simulation_step_budget_reached")
+            self._flush_lifecycle_log()
         return self.summary(duration_s=time.perf_counter() - t_start)
 
     # ------------------------------------------------------------------ 统计
@@ -374,6 +435,34 @@ class InspectionPipeline:
         return save_json(self.summary(), path)
 
     # ------------------------------------------------------------------ 内部
+    def _observation_finished(self, task: TaskPoint, command: VelocityCommand) -> bool:
+        if self.scheduler.cfg.policy == "fifo" or task.reason != "defect_revisit":
+            return True
+        duration = self.scheduler.cfg.utility.observation_duration
+        if duration == 0:
+            return True
+        if self._dwell_task != task.task_id:
+            self._dwell_task = task.task_id
+            self._dwell_elapsed = 0.0
+        if not command.is_moving:
+            self._dwell_elapsed += self.dt
+        else:
+            self._dwell_elapsed = 0.0
+        return self._dwell_elapsed + 1e-9 >= duration
+
+    def _flush_dispatch_log(self) -> None:
+        for row in self.scheduler.decision_log[self._dispatch_log_cursor:]:
+            self._ledger({"type": "revisit_dispatch", **row})
+            self._dispatch_log_cursor += 1
+
+    def _flush_lifecycle_log(self) -> None:
+        lifecycle = self.scheduler.lifecycle
+        if lifecycle is None:
+            return
+        for row in lifecycle.log[self._lifecycle_log_cursor:]:
+            self._ledger({"type": "target_lifecycle", **row})
+            self._lifecycle_log_cursor += 1
+
     def _ledger(self, record: dict[str, Any]) -> None:
         if self.ledger_path is None:
             return
@@ -391,6 +480,10 @@ class InspectionPipeline:
         self.robot.x, self.robot.y, self.robot.yaw = self.start_pose
         self.planner.reset()
         self.scheduler.reset()
+        self._lifecycle_log_cursor = 0
+        self._dispatch_log_cursor = 0
+        self._dwell_task = None
+        self._dwell_elapsed = 0.0
         if self.visual_tracker is not None:
             self.visual_tracker.reset()
         if self.triangulator is not None:

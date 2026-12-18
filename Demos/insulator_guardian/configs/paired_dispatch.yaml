@@ -1,0 +1,108 @@
+version: stage5_v1
+development_seeds: [71, 83]
+evaluation_seeds: [3101, 3102, 3103, 3104, 3105, 3106, 3107, 3108, 3109, 3110, 3111, 3112, 3113, 3114, 3115, 3116, 3117, 3118, 3119, 3120, 3121, 3122, 3123, 3124]
+methods: [B0, B1, B2, B3, B4]
+ablations: [A1, A2, A3]
+calibration_ablation: blocked_data_gap
+weight_reference: ../results/runs/real_degmix_b64_s1/weights/best.pt
+output_parent: ../results/paired_dispatch
+map:
+  shape: [16, 22]
+  resolution_m: 0.5
+  interior_obstacles: [[5, 7, 10, 12]]
+  initial_pose: [1.25, 1.25, 0.0]
+  inspection_points: [[4.25, 1.25], [8.75, 2.25], [8.75, 5.75]]
+  defect_centers: [[3.25, 2.75], [7.25, 3.75], [7.75, 6.25]]
+  background_centers: [[2.75, 5.75], [5.25, 5.25], [9.25, 3.75]]
+  object_xy_jitter_m: 0.18
+mission:
+  dt_s: 0.25
+  max_steps: 120
+  first_frame: 2
+  observation_period_steps: 3
+  observation_frames: 18
+  dispatch_period_steps: 3
+  idle_grace_steps: 6
+  astar_connectivity: 4
+  robot_radius_m: 0.20
+  safety_margin_m: 0.10
+  v_max_mps: 1.05
+  w_max_radps: 1.7
+  goal_tolerance_m: 0.24
+scheduler:
+  defect_confidence: 0.5
+  confirm_frames: 2
+  confirm_window: 12
+  confirm_radius: 0.85
+  dedupe_radius: 0.75
+  revisit_range: 1.0
+  view_angles: 8
+  max_queue: 30
+  target_lifecycle:
+    evidence_source: raw_confidence
+    association_radius_m: 0.85
+    association_gap_s: 2.25
+    evidence_window_s: 4.5
+    evidence_half_life_s: 3.0
+    candidate_min_evidence: 0.15
+    min_observation_confidence: 0.5
+    min_unique_frames: 3
+    confirm_evidence: 1.5
+    compatible_class_pairs: []
+    task_dedupe_radius_m: 0.75
+    task_timeout_s: 20.0
+  utility:
+    benefit_provider: raw_evidence_heuristic
+    lambda_path: 0.25
+    lambda_time: 0.15
+    lambda_collision: 0.0
+    require_positive: true
+    path_budget: 10.0
+    time_budget: 21.0
+    distance_normalization: 5.0
+    time_normalization: 10.0
+    max_candidates: 4
+    speed_fraction: 0.65
+    observation_duration: 0.25
+    rotation_duration: 0.0
+    risk_by_class: {1: 1.0, 2: 1.0}
+noise_model:
+  source: simulated_station_network_fixed_clock
+  p_fp_definition: Bernoulli fake hypothesis injection opportunity per observation frame
+  true_confidence_mean: 0.78
+  true_confidence_half_range: 0.20
+  false_confidence_mean: 0.67
+  false_confidence_half_range: 0.18
+  fp_position_half_range_m: 0.18
+  burst_length_frames: 5
+  burst_drift_m_per_frame: 0.055
+  burst_walk_half_range_m: 0.025
+  continuous_miss_first_frame: 2
+  continuous_miss_frames: 8
+  calibration_bias_direction: [0.8, 0.6]
+scenarios:
+  low_error: {p_miss: 0.05, p_fp: 0.06, jitter_m: 0.07, fp_mode: iid}
+  medium_synthetic_error: {p_miss: 0.23, p_fp: 0.32, jitter_m: 0.18, fp_mode: burst}
+  high_error: {p_miss: 0.45, p_fp: 0.58, jitter_m: 0.42, fp_mode: burst}
+  independent_fp: {fp_mode: iid}
+  correlated_fp: {fp_mode: burst, p_fp: 0.67}
+  consecutive_miss: {consecutive_miss: true}
+  confidence_high: {confidence_shift: 0.17}
+  confidence_low: {confidence_shift: -0.17}
+  calibration_small: {calibration_bias_m: 0.15}
+  calibration_medium: {calibration_bias_m: 0.42}
+  calibration_large: {calibration_bias_m: 0.82}
+  tight_path_budget: {path_budget: 4.0}
+  wide_path_budget: {path_budget: 16.0}
+  short_confirmation_window: {window_s: 1.8}
+statistics:
+  main_scenarios: [low_error, medium_synthetic_error, high_error]
+  comparisons: [[B4, B1], [B4, B2], [B4, B3], [B3, B2]]
+  primary_metrics: [true_revisit_rate, ghost_completed]
+  noninferiority_margin: 0.10
+  margin_rationale: Engineering tolerance of at most one missed completion per ten simulated defect opportunities; provisional and not inferred from evaluation results.
+  alpha: 0.05
+  statistics_seed: 20261204
+  bootstrap_replicates: 4000
+  randomization_replicates: 9999
+  truth_match_radius_m: 0.72

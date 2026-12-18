@@ -49,6 +49,41 @@ planner:
   rejoin_tolerance_cells: 0.25  # 格，路径重接到达阈值，乘以地图分辨率换算为米
 
 scheduler:
+  policy: fifo                # nearest / utility 均须显式启用 target_lifecycle
+  utility:
+    benefit_provider: raw_evidence_heuristic
+    lambda_path: 0.25
+    lambda_time: 0.15
+    lambda_collision: 0.0     # 无可用的路线级预测风险接口
+    require_positive: true
+    path_budget: 12.0         # m，累计预留的新增路径上限，null 表示无限
+    time_budget: 35.0         # s，累计预留的新增时间上限，null 表示无限
+    max_candidates: 8         # 每个确认任务进入 A* 的机位数上限
+    distance_normalization: 5.0  # m
+    time_normalization: 10.0     # s
+    observation_duration: 0.0    # s，实际到达后静止观测时间
+    rotation_duration: 0.0       # s，显式旋转时间估计项，0 表示未计入
+    speed_fraction: 0.65         # 路线平均速度采用 DWA v_max 的此比例
+    risk_by_class: {1: 1.0, 2: 1.0}  # 人工设置类别优先级
+    calibrator_path: null
+    calibrator_hash: null
+    frozen_split_path: null
+  confirmation_mode: legacy_k_confirm  # target_lifecycle 可选，历史实验沿用旧实现
+  target_lifecycle:
+    evidence_source: raw_confidence  # calibrated_probability 仅用于派生缓存
+    association_radius_m: 0.55
+    association_gap_s: 1.5
+    evidence_window_s: 3.0
+    evidence_half_life_s: 2.0
+    candidate_min_evidence: 0.15
+    min_observation_confidence: 0.5
+    min_unique_frames: 3
+    confirm_evidence: 1.5
+    compatible_class_pairs: []  # 默认严格同类，可显式设置无向缺陷类别对
+    task_dedupe_radius_m: 0.55
+    task_timeout_s: 45.0
+    stream_id: inspection     # 实时／仿真流命名，重跑同一流使用同名
+    task_history_path: null   # 可选 JSONL 单写者任务台账，保留跨进程去重键
   defect_confidence: 0.5   # 低于此置信度的缺陷不生成任务
   revisit_range: 3.0       # m，复检机位与缺陷点的距离
   view_angles: 24          # 环绕缺陷点采样的机位方向数

@@ -54,3 +54,21 @@ Thumbs.db
 
 # 误差传播仿真的逐例台账（体积大，可复现）
 Demos/results/noise/**/ledger_*.jsonl
+
+# One-pass detection outputs. Small fixtures use plain .json under tests/fixtures.
+*.detections.json
+Demos/results/target_lifecycle/
+Demos/results/revisit_dispatch/
+Demos/results/paired_dispatch/
+Demos/results/stage6_negative_audit/
+Demos/results/research_closure_no_go/
+Demos/results/confidence_calibration/
+
+# Locally downloaded third-party video and derived review images.
+Demos/insulator_guardian/paper/evaluation_boundary/public_video_feasibility/media/*.webm
+Demos/insulator_guardian/paper/evaluation_boundary/public_video_feasibility/media/*.jpg
+Demos/insulator_guardian/paper/evaluation_boundary/public_video_feasibility/media/anonymous_frames/
+Demos/insulator_guardian/paper/evaluation_boundary/public_sequence_review/admin_media/*.webm
+Demos/insulator_guardian/paper/evaluation_boundary/public_sequence_review/admin_media/*.jpg
+Demos/insulator_guardian/paper/evaluation_boundary/public_sequence_review/blind_annotation_pack*zip
+Demos/insulator_guardian/paper/evaluation_boundary/public_sequence_review/blind_annotation_pack/*/*.png

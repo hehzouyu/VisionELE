@@ -1,0 +1,26 @@
+# 公开巡检视频来源与最小下载核查
+
+核查范围为论文补充材料、实验室项目、GitHub 下载入口、正式数据存档和视频平台。检索组合包括 insulator/pylon/power-line/substation、inspection/video/sequence、trajectory/pose/tracking、dataset/license/Zenodo/GitHub。阅读了来源页的方法、数据可用性或文件清单。下载入口、成功取得文件、可用于研究和可刊载帧图分别核对。
+
+| 来源及发布者 | 可获得性、授权和刊载 | 内容、机位与身份/状态证据 | 规模、成本和来源风险 |
+| --- | --- | --- | --- |
+| **Aérovue，《Inspection pylône》**。 [Commons 固定版本](https://commons.wikimedia.org/w/index.php?title=File:Inspection_pyl%C3%B4ne.webm&oldid=1202870394) · [原发布 Vimeo](https://vimeo.com/177898996) | Commons 记录原文件 597.54 MB，下载并解码的是平台发布的 480p 转码。Commons 保存 2020 年对 Vimeo 所载 CC BY 3.0 的许可复核。使用及转载帧按许可署名 Aérovue、注明题名和来源、链接许可并标出转码、抽帧或裁剪。 [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | 塔体巡视、玻璃悬垂串和 V 形串近摄。60–70 s 及 125–134 s 各见镜头内相同安装点随视角变化。仅有视频内呈现时间，没有已发布相机位姿、航迹、工单、实体编号、独立物理身份或缺陷状态真值。 | 下载 34,960,542 字节。确认有片头、叠化、回顾镜头及不同取景；Vimeo、Commons 和同片剪辑整源成组。此片足供 Windows CPU 流程检查。 |
+| **Xing、Cioffi、Hidalgo-Carrió、Scaramuzza，UZH RPG PAMPC**。 [原项目](https://rpg.ifi.uzh.ch/research_active_vision.html) · [数据 README](https://github.com/uzh-rpg/pampc_for_power_line/blob/master/README.md) · [论文](https://rpg.ifi.uzh.ch/docs/IROS23_Xing.pdf) | 项目链接 YouTube 演示与另行下载的图像/框/掩膜包。未下载；未核实演示视频许可、帧刊载和再发布权，不将代码授权迁移至视频。引用原 IROS 论文。 | 真实实验是模拟输电设施，论文展示运动轨迹；公开数据说明包含合成与叠加合成线的真实背景。已读清单未列同步帧→位姿→实体表。YOLO 标签是线类别与框，无独立绝缘子身份或缺陷状态。 | 论文约 30k 标注图。序列目录便于感知研究，完整包对最小试下载无必要。真实背景、合成叠加与同序列不得混分。 |
+| **Benelmostafa、Medromi，PowerLine-MTYOLO**。 [论文](https://www.mdpi.com/2504-446x/9/7/505) · [GitHub](https://github.com/phd-benel/PowerLine-MTYOLO) · [视频入口](https://drive.google.com/file/d/1IDv4q4U8GqUEUcDtWPi5VUOeRUHWT77L/view) | 作者指向外部 Drive，核查未读到该视频文件，下载有效性、体积和视频帧再发布权均未确认。项目 AGPL 声明不能证明外链影像许可。 | 摩洛哥 UAV 电缆推理示范。公开说明的断股标签属于合并重标的静态 MPCD，未发现与同一段视频绑定的独立身份、状态核验或机位轨迹。 | MPCD 1,871 张图。演示经过模型处理，可能含预测叠加与剪辑，不能用于独立盲评；多个 Roboflow 上游有同源风险。 |
+| **Bellou、Pisica、Banitsas，TIC**。 [论文](https://www.mdpi.com/1996-1073/17/11/2535) · [GitHub](https://github.com/Elizbellou/TIC-Powerline-Dataset-and-Detection-Models) | 仓库区分图片数据下载和 YouTube 模型预测演示。未验证原始无框视频下载、视频许可或帧重用；引用论文 DOI 10.3390/en17112535。 | 希腊输电线路，塔、绝缘子、导线。部分图由 1080p/30 fps 的视频裁转提取；已见标签属于逐张检测，没有发布跨帧实体参考、逐帧位姿或独立缺陷检查。 | 2,056 张图。多张可能来自同一原航段；裁剪、旋转及演示叠加放大同源风险。 |
+| **AERIAL-CORE 视觉检测基准**。 [项目托管论文](https://aerial-core.eu/wp-content/uploads/2023/10/A-UAV-Object-Detection-Benchmark-for-Vision-assisted-Powerline-Element-Inspection.pdf) | 原文描述拟开放图像。此次未确认该 11,587 图基准的原视频下载或影像再用许可，论文 PDF 只作引用。 | 直升机绕飞真实输电线路，有多角度采集描述。发表材料的逐帧框是类别标签，未核验帧与机位、轨迹、实体身份表或缺陷检查的关联。 | 11,587 RGB 图。源航线或原片分组未查实，不将不同图片默认为独立。 |
+| **Gonçalves 等，Drone–Robot to Clean Power Line Insulators**。 [论文与补充材料](https://www.mdpi.com/1424-8220/23/12/5529) · [实验视频入口](https://drive.google.com/file/d/19NN_71435U8hYKSPu1aArxOyxhIghUBv/view) | 论文明确给实验视频外链，本次未读到文件或其单独授权、帧图重用条件。论文开放许可不直接用于判定外链视频。 | 绝缘子清洗机器人实验，任务机制与识别复检不同。未验证视频是否存在同对象多视角或公开同步轨迹、帧级身份、缺陷核验。 | 视频字节、剪辑和批次未知。留作相关工程素材索引。 |
+| **Khalyasmaa、Matrenin、Iumanova，UVInsDet**。 [作者数据存档](https://zenodo.org/records/18197601) · [数据论文](https://www.mdpi.com/2306-5729/11/7/171) | Zenodo 提供 50.2 MB ZIP，CC BY 4.0。对发布图片按作者、DOI 10.5281/zenodo.18197601、许可及修改署名；本轮未下载。发布清单为图片与标注。 | 变电站地面机器人，窄视场相机，含昼夜与不同距离。论文描述 GNSS RTK/IMU 设备，不能据此推出归档含对齐轨迹。1,415 个手工多边形实例属玻璃、瓷材料类别，未见公开跨帧身份或独立缺陷状态。 | 591 图。平台采过视频不等于视频发布；原巡检批次和相邻帧同源须核。 |
+| **Vieira-e-Silva 等，InsPLAD**。 [GitHub](https://github.com/andreluizbvs/InsPLAD) · [发布数据集](https://data.mendeley.com/datasets/5n3fjgvfyz/1) · [原论文](https://www.tandfonline.com/doi/full/10.1080/01431161.2023.2283900) | 作者档案提供压缩包入口，本轮未下载。CC BY-NC 3.0，引用论文与数据 DOI 10.17632/5n3fjgvfyz.1；非商业条件未核准前不刊载或再发图片。 [许可](https://creativecommons.org/licenses/by-nc/3.0/) | 运营线路 UAV 静态图，17 类设备，有不同透视和图像级正常/缺陷标注；这属于图像状态标签。未核实跨视角实体、时间连续性、位姿或独立现场检查凭证。 | 10,607 张高分辨率图；多视角分布不同于已识别的同实体视角配对。 |
+| **Benelmostafa、Ait El Haj，MPID**。 [Zenodo](https://zenodo.org/records/14604384) | 数据发布页明确图片 CC BY 4.0，研究及图像展示应按数据 DOI 和适用上游署名、注明处理。下载清单可见，本轮未下载。 | 合并公开玻璃、瓷、复合绝缘子图，YOLO 框；未公开逐帧时钟、机位、实体对应或用于本问题的独立状态证据。 | 3.9 GB，直接跳过。合并来源必须核对与 S3 训练数据、历史集合及增强变体重叠。 |
+| **公开视频平台对照**。 [UAV Exploration 的巡检视频](https://www.youtube.com/watch?v=usbCEi9xvVQ) · [Skydio 变电站案例](https://live.skydio.com/public/videos/electric-utility-inspections-at-arkansas-valley-electric-cooperative) | 可读发布页和内容说明，未核实独立可下载原片、可研究使用许可或帧再发布权，未下载。 | 分别为高倍变焦巡检和公用事业场景案例；发布页没有同步位姿、身份和缺陷检查记录，不能从标题、测量演示或拍摄方身份反推逐帧真值。 | 体积和剪辑同源未知；预览不能进入样本池。 |
+
+现有本地 Dalekovod 缓存只作为历史工程参考。实际查到的是 3 fps 推理缓存，pose 和 observation_station 缺失。缓存不是源视频授权凭证，这次没有把它加进新公开视频样本。
+
+## 唯一试下载与本机核查
+
+- Wikimedia Commons 480p VP9 转码，HTTP 200、video/webm、34,960,542 字节，SHA-256 `c3c5dc8de16fb10777b693be9a731534644a75b236ac49efc83479cc25c961a36`。本地默认网络查找失败后，获得网络权限执行了限定单文件的下载。
+- Windows 项目的 OpenCV 5.0.0 顺序读到 EOF，共 6,630/6,630 帧，854×480，约 29.97 fps，最后呈现时间 221.188 s。未保存整片展开帧。抽了 45 个低分辨率时间点做内容审阅和 12 张原分辨率匿名 PNG 做工程验证。
+- 两段人工目视候选为 60–70 s 的绿色串与塔身连接和 125–134 s 的 V 形串与横担连接。在各段抽帧中可以顺着相对结构寻找同一图像对象。只有一次目视核查；待双人核验，跨剪辑匹配保持未知。没有帧到世界坐标映射，不能从纹理或平移变化补出可审计机位和未执行动作。
+- PNG 文件名使用随机样式匿名 ID，图像编码未注入源路径或时间。来源索引和逐图 SHA-256 单独保存为 `media/frame_source_map.csv`。两个联系表仅供内部审阅，含顺序或研判辅助信息，不能发作盲标包。对外展示时应注明 Aérovue、Commons 来源、CC BY 3.0，以及抽帧/转码/拼图处理。
+- 完成目视候选检查后，12 张图按同一已有权重 CPU 一次推理，640、conf 0.05、IoU 0.45、max_det 100。缓存有 2 张空输出、8 张单框、2 张多框，共 13 框。工程结果用于验证记录可用性，不用于补身份。身份歧义保留在独立阅片状态，模型多框和空框不等于身份歧义与漏检。没有完成双人盲标或检测准确性评价。

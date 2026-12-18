@@ -1,0 +1,750 @@
+{
+  "fig1": {
+    "low_error": {
+      "B0": {
+        "true_revisit_rate": 0.0,
+        "ghost_completed": 0.0
+      },
+      "B1": {
+        "true_revisit_rate": 0.3611111111111111,
+        "ghost_completed": 0.375
+      },
+      "B2": {
+        "true_revisit_rate": 0.40277777777777773,
+        "ghost_completed": 0.041666666666666664
+      },
+      "B3": {
+        "true_revisit_rate": 0.5,
+        "ghost_completed": 0.0
+      },
+      "B4": {
+        "true_revisit_rate": 0.4861111111111111,
+        "ghost_completed": 0.0
+      }
+    },
+    "medium_synthetic_error": {
+      "B0": {
+        "true_revisit_rate": 0.0,
+        "ghost_completed": 0.0
+      },
+      "B1": {
+        "true_revisit_rate": 0.3333333333333333,
+        "ghost_completed": 0.2916666666666667
+      },
+      "B2": {
+        "true_revisit_rate": 0.375,
+        "ghost_completed": 0.20833333333333334
+      },
+      "B3": {
+        "true_revisit_rate": 0.40277777777777773,
+        "ghost_completed": 0.3333333333333333
+      },
+      "B4": {
+        "true_revisit_rate": 0.40277777777777773,
+        "ghost_completed": 0.16666666666666666
+      }
+    },
+    "high_error": {
+      "B0": {
+        "true_revisit_rate": 0.0,
+        "ghost_completed": 0.0
+      },
+      "B1": {
+        "true_revisit_rate": 0.34722222222222215,
+        "ghost_completed": 0.4583333333333333
+      },
+      "B2": {
+        "true_revisit_rate": 0.3333333333333333,
+        "ghost_completed": 0.4166666666666667
+      },
+      "B3": {
+        "true_revisit_rate": 0.2916666666666667,
+        "ghost_completed": 0.5416666666666666
+      },
+      "B4": {
+        "true_revisit_rate": 0.34722222222222215,
+        "ghost_completed": 0.25
+      }
+    }
+  },
+  "fig2": [
+    {
+      "ci_high": "0.20833333333333334",
+      "ci_low": "0.05555555555555555",
+      "contrast": "B4-B1",
+      "delta": "0.125",
+      "dz": "0.6512912772860178",
+      "metric": "true_revisit_rate",
+      "n": "24",
+      "n_improved": "10",
+      "p_flip": "0.0131",
+      "p_holm": "0.3013",
+      "p_sign": "0.01171875",
+      "positive_is": "better",
+      "scenario": "low_error"
+    },
+    {
+      "ci_high": "-0.16666666666666666",
+      "ci_low": "-0.625",
+      "contrast": "B4-B1",
+      "delta": "-0.375",
+      "dz": "-0.6512912772860178",
+      "metric": "ghost_completed",
+      "n": "24",
+      "n_improved": "8",
+      "p_flip": "0.0075",
+      "p_holm": "0.18",
+      "p_sign": "0.0078125",
+      "positive_is": "worse",
+      "scenario": "low_error"
+    },
+    {
+      "ci_high": "0.16666666666666666",
+      "ci_low": "0.0",
+      "contrast": "B4-B2",
+      "delta": "0.08333333333333333",
+      "dz": "0.41123916041498715",
+      "metric": "true_revisit_rate",
+      "n": "24",
+      "n_improved": "8",
+      "p_flip": "0.1067",
+      "p_holm": "1.0",
+      "p_sign": "0.109375",
+      "positive_is": "better",
+      "scenario": "low_error"
+    },
+    {
+      "ci_high": "0.0",
+      "ci_low": "-0.125",
+      "contrast": "B4-B2",
+      "delta": "-0.041666666666666664",
+      "dz": "-0.20412414523193148",
+      "metric": "ghost_completed",
+      "n": "24",
+      "n_improved": "1",
+      "p_flip": "1.0",
+      "p_holm": "1.0",
+      "p_sign": "1.0",
+      "positive_is": "worse",
+      "scenario": "low_error"
+    },
+    {
+      "ci_high": "0.027777777777777776",
+      "ci_low": "-0.05555555555555555",
+      "contrast": "B4-B3",
+      "delta": "-0.013888888888888888",
+      "dz": "-0.11617939826905467",
+      "metric": "true_revisit_rate",
+      "n": "24",
+      "n_improved": "1",
+      "p_flip": "1.0",
+      "p_holm": "1.0",
+      "p_sign": "1.0",
+      "positive_is": "better",
+      "scenario": "low_error"
+    },
+    {
+      "ci_high": "0.0",
+      "ci_low": "0.0",
+      "contrast": "B4-B3",
+      "delta": "0.0",
+      "dz": "",
+      "metric": "ghost_completed",
+      "n": "24",
+      "n_improved": "0",
+      "p_flip": "1.0",
+      "p_holm": "1.0",
+      "p_sign": "1.0",
+      "positive_is": "worse",
+      "scenario": "low_error"
+    },
+    {
+      "ci_high": "0.18055555555555555",
+      "ci_low": "0.013888888888888888",
+      "contrast": "B3-B2",
+      "delta": "0.09722222222222221",
+      "dz": "0.4673444690088653",
+      "metric": "true_revisit_rate",
+      "n": "24",
+      "n_improved": "9",
+      "p_flip": "0.068",
+      "p_holm": "1.0",
+      "p_sign": "0.0654296875",
+      "positive_is": "better",
+      "scenario": "low_error"
+    },
+    {
+      "ci_high": "0.0",
+      "ci_low": "-0.125",
+      "contrast": "B3-B2",
+      "delta": "-0.041666666666666664",
+      "dz": "-0.20412414523193148",
+      "metric": "ghost_completed",
+      "n": "24",
+      "n_improved": "1",
+      "p_flip": "1.0",
+      "p_holm": "1.0",
+      "p_sign": "1.0",
+      "positive_is": "worse",
+      "scenario": "low_error"
+    },
+    {
+      "ci_high": "0.15277777777777776",
+      "ci_low": "-4.625929269271485e-18",
+      "contrast": "B4-B1",
+      "delta": "0.06944444444444443",
+      "dz": "0.3541698747416556",
+      "metric": "true_revisit_rate",
+      "n": "24",
+      "n_improved": "7",
+      "p_flip": "0.1857",
+      "p_holm": "1.0",
+      "p_sign": "0.1796875",
+      "positive_is": "better",
+      "scenario": "medium_synthetic_error"
+    },
+    {
+      "ci_high": "0.125",
+      "ci_low": "-0.375",
+      "contrast": "B4-B1",
+      "delta": "-0.125",
+      "dz": "-0.20412414523193154",
+      "metric": "ghost_completed",
+      "n": "24",
+      "n_improved": "6",
+      "p_flip": "0.5031",
+      "p_holm": "1.0",
+      "p_sign": "0.5078125",
+      "positive_is": "worse",
+      "scenario": "medium_synthetic_error"
+    },
+    {
+      "ci_high": "0.09722222222222222",
+      "ci_low": "-0.05555555555555555",
+      "contrast": "B4-B2",
+      "delta": "0.027777777777777776",
+      "dz": "0.1427938056148999",
+      "metric": "true_revisit_rate",
+      "n": "24",
+      "n_improved": "5",
+      "p_flip": "0.714",
+      "p_holm": "1.0",
+      "p_sign": "0.7265625",
+      "positive_is": "better",
+      "scenario": "medium_synthetic_error"
+    },
+    {
+      "ci_high": "0.16666666666666666",
+      "ci_low": "-0.25",
+      "contrast": "B4-B2",
+      "delta": "-0.041666666666666664",
+      "dz": "-0.0757530392399659",
+      "metric": "ghost_completed",
+      "n": "24",
+      "n_improved": "4",
+      "p_flip": "1.0",
+      "p_holm": "1.0",
+      "p_sign": "1.0",
+      "positive_is": "worse",
+      "scenario": "medium_synthetic_error"
+    },
+    {
+      "ci_high": "0.05555555555555555",
+      "ci_low": "-0.05555555555555555",
+      "contrast": "B4-B3",
+      "delta": "0.0",
+      "dz": "0.0",
+      "metric": "true_revisit_rate",
+      "n": "24",
+      "n_improved": "2",
+      "p_flip": "1.0",
+      "p_holm": "1.0",
+      "p_sign": "1.0",
+      "positive_is": "better",
+      "scenario": "medium_synthetic_error"
+    },
+    {
+      "ci_high": "0.0",
+      "ci_low": "-0.375",
+      "contrast": "B4-B3",
+      "delta": "-0.16666666666666666",
+      "dz": "-0.3461093276215864",
+      "metric": "ghost_completed",
+      "n": "24",
+      "n_improved": "5",
+      "p_flip": "0.2095",
+      "p_holm": "1.0",
+      "p_sign": "0.21875",
+      "positive_is": "worse",
+      "scenario": "medium_synthetic_error"
+    },
+    {
+      "ci_high": "0.09722222222222222",
+      "ci_low": "-0.05555555555555555",
+      "contrast": "B3-B2",
+      "delta": "0.027777777777777773",
+      "dz": "0.14279380561489988",
+      "metric": "true_revisit_rate",
+      "n": "24",
+      "n_improved": "5",
+      "p_flip": "0.7291",
+      "p_holm": "1.0",
+      "p_sign": "0.7265625",
+      "positive_is": "better",
+      "scenario": "medium_synthetic_error"
+    },
+    {
+      "ci_high": "0.2927083333333371",
+      "ci_low": "-0.041666666666666664",
+      "contrast": "B3-B2",
+      "delta": "0.125",
+      "dz": "0.27875204519913876",
+      "metric": "ghost_completed",
+      "n": "24",
+      "n_improved": "1",
+      "p_flip": "0.372",
+      "p_holm": "1.0",
+      "p_sign": "0.375",
+      "positive_is": "worse",
+      "scenario": "medium_synthetic_error"
+    },
+    {
+      "ci_high": "0.125",
+      "ci_low": "-0.125",
+      "contrast": "B4-B1",
+      "delta": "0.0",
+      "dz": "0.0",
+      "metric": "true_revisit_rate",
+      "n": "24",
+      "n_improved": "6",
+      "p_flip": "1.0",
+      "p_holm": "1.0",
+      "p_sign": "0.60723876953125",
+      "positive_is": "better",
+      "scenario": "high_error"
+    },
+    {
+      "ci_high": "-0.041666666666666664",
+      "ci_low": "-0.375",
+      "contrast": "B4-B1",
+      "delta": "-0.20833333333333334",
+      "dz": "-0.5021881942620121",
+      "metric": "ghost_completed",
+      "n": "24",
+      "n_improved": "5",
+      "p_flip": "0.06",
+      "p_holm": "1.0",
+      "p_sign": "0.0625",
+      "positive_is": "worse",
+      "scenario": "high_error"
+    },
+    {
+      "ci_high": "0.125",
+      "ci_low": "-0.09722222222222222",
+      "contrast": "B4-B2",
+      "delta": "0.013888888888888886",
+      "dz": "0.04589364995538169",
+      "metric": "true_revisit_rate",
+      "n": "24",
+      "n_improved": "6",
+      "p_flip": "1.0",
+      "p_holm": "1.0",
+      "p_sign": "1.0",
+      "positive_is": "better",
+      "scenario": "high_error"
+    },
+    {
+      "ci_high": "0.0",
+      "ci_low": "-0.3333333333333333",
+      "contrast": "B4-B2",
+      "delta": "-0.16666666666666666",
+      "dz": "-0.3461093276215864",
+      "metric": "ghost_completed",
+      "n": "24",
+      "n_improved": "5",
+      "p_flip": "0.2214",
+      "p_holm": "1.0",
+      "p_sign": "0.21875",
+      "positive_is": "worse",
+      "scenario": "high_error"
+    },
+    {
+      "ci_high": "0.13888888888888887",
+      "ci_low": "-0.013888888888888888",
+      "contrast": "B4-B3",
+      "delta": "0.05555555555555555",
+      "dz": "0.2951630263451236",
+      "metric": "true_revisit_rate",
+      "n": "24",
+      "n_improved": "4",
+      "p_flip": "0.3074",
+      "p_holm": "1.0",
+      "p_sign": "0.375",
+      "positive_is": "better",
+      "scenario": "high_error"
+    },
+    {
+      "ci_high": "-0.125",
+      "ci_low": "-0.4583333333333333",
+      "contrast": "B4-B3",
+      "delta": "-0.2916666666666667",
+      "dz": "-0.6281781937772554",
+      "metric": "ghost_completed",
+      "n": "24",
+      "n_improved": "7",
+      "p_flip": "0.0154",
+      "p_holm": "0.3388",
+      "p_sign": "0.015625",
+      "positive_is": "worse",
+      "scenario": "high_error"
+    },
+    {
+      "ci_high": "0.06944444444444443",
+      "ci_low": "-0.15277777777777776",
+      "contrast": "B3-B2",
+      "delta": "-0.041666666666666664",
+      "dz": "-0.14702564862425693",
+      "metric": "true_revisit_rate",
+      "n": "24",
+      "n_improved": "5",
+      "p_flip": "0.6245",
+      "p_holm": "1.0",
+      "p_sign": "0.4239501953125",
+      "positive_is": "better",
+      "scenario": "high_error"
+    },
+    {
+      "ci_high": "0.3333333333333333",
+      "ci_low": "-0.08333333333333333",
+      "contrast": "B3-B2",
+      "delta": "0.125",
+      "dz": "0.23290616784204732",
+      "metric": "ghost_completed",
+      "n": "24",
+      "n_improved": "2",
+      "p_flip": "0.455",
+      "p_holm": "1.0",
+      "p_sign": "0.453125",
+      "positive_is": "worse",
+      "scenario": "high_error"
+    }
+  ],
+  "fig3": {
+    "targets": 216,
+    "loss_chain": [
+      89,
+      66,
+      29,
+      23,
+      9
+    ],
+    "ghost_funnel": {
+      "B3": [
+        54,
+        32,
+        21
+      ],
+      "B4": [
+        54,
+        10,
+        10
+      ]
+    }
+  },
+  "fig4": [
+    {
+      "dev1_correlated_bg_fp": {
+        "B3": {
+          "true_revisit_rate": 0.5,
+          "realized_misjudgment_risk": 2.5
+        },
+        "B4": {
+          "true_revisit_rate": 0.75,
+          "realized_misjudgment_risk": 1.0
+        },
+        "SBR_nominal": {
+          "true_revisit_rate": 0.5,
+          "realized_misjudgment_risk": 2.0
+        },
+        "SBR_mismatch_overconf": {
+          "true_revisit_rate": 0.5,
+          "realized_misjudgment_risk": 2.0
+        },
+        "SBR_mismatch_underconf": {
+          "true_revisit_rate": 1.0,
+          "realized_misjudgment_risk": 0.0
+        },
+        "SBR_mismatch_high_sigma": {
+          "true_revisit_rate": 0.5,
+          "realized_misjudgment_risk": 2.0
+        },
+        "SBR_mismatch_weak_corr": {
+          "true_revisit_rate": 0.25,
+          "realized_misjudgment_risk": 3.5
+        }
+      },
+      "dev2_loc_error_boundary": {
+        "B3": {
+          "true_revisit_rate": 0.0,
+          "realized_misjudgment_risk": 5.0
+        },
+        "B4": {
+          "true_revisit_rate": 0.0,
+          "realized_misjudgment_risk": 4.5
+        },
+        "SBR_nominal": {
+          "true_revisit_rate": 0.0,
+          "realized_misjudgment_risk": 4.0
+        },
+        "SBR_mismatch_overconf": {
+          "true_revisit_rate": 0.0,
+          "realized_misjudgment_risk": 4.0
+        },
+        "SBR_mismatch_underconf": {
+          "true_revisit_rate": 0.0,
+          "realized_misjudgment_risk": 4.0
+        },
+        "SBR_mismatch_high_sigma": {
+          "true_revisit_rate": 0.0,
+          "realized_misjudgment_risk": 4.0
+        },
+        "SBR_mismatch_weak_corr": {
+          "true_revisit_rate": 0.0,
+          "realized_misjudgment_risk": 4.0
+        }
+      },
+      "dev3_equal_dist_obs_quality": {
+        "B3": {
+          "true_revisit_rate": 0.5,
+          "realized_misjudgment_risk": 2.0
+        },
+        "B4": {
+          "true_revisit_rate": 0.5,
+          "realized_misjudgment_risk": 2.0
+        },
+        "SBR_nominal": {
+          "true_revisit_rate": 0.5,
+          "realized_misjudgment_risk": 2.0
+        },
+        "SBR_mismatch_overconf": {
+          "true_revisit_rate": 0.5,
+          "realized_misjudgment_risk": 2.0
+        },
+        "SBR_mismatch_underconf": {
+          "true_revisit_rate": 0.5,
+          "realized_misjudgment_risk": 2.0
+        },
+        "SBR_mismatch_high_sigma": {
+          "true_revisit_rate": 0.5,
+          "realized_misjudgment_risk": 2.0
+        },
+        "SBR_mismatch_weak_corr": {
+          "true_revisit_rate": 0.5,
+          "realized_misjudgment_risk": 2.0
+        }
+      }
+    },
+    {
+      "dev1_correlated_bg_fp": {
+        "B3": {
+          "true_revisit_rate": 0.5,
+          "realized_misjudgment_risk": 2.5
+        },
+        "B4": {
+          "true_revisit_rate": 0.75,
+          "realized_misjudgment_risk": 1.0
+        },
+        "SBR_1step_nominal": {
+          "true_revisit_rate": 0.5,
+          "realized_misjudgment_risk": 2.0
+        },
+        "SBR_1step_mismatch_overconf": {
+          "true_revisit_rate": 0.5,
+          "realized_misjudgment_risk": 2.0
+        },
+        "SBR_1step_mismatch_underconf": {
+          "true_revisit_rate": 1.0,
+          "realized_misjudgment_risk": 0.0
+        },
+        "SBR_1step_mismatch_high_sigma": {
+          "true_revisit_rate": 0.5,
+          "realized_misjudgment_risk": 2.0
+        },
+        "SBR_1step_mismatch_weak_corr": {
+          "true_revisit_rate": 0.25,
+          "realized_misjudgment_risk": 3.5
+        },
+        "SBR_horizon_nominal": {
+          "true_revisit_rate": 0.25,
+          "realized_misjudgment_risk": 3.5
+        },
+        "SBR_horizon_mismatch_overconf": {
+          "true_revisit_rate": 0.25,
+          "realized_misjudgment_risk": 3.5
+        },
+        "SBR_horizon_mismatch_underconf": {
+          "true_revisit_rate": 1.0,
+          "realized_misjudgment_risk": 0.0
+        },
+        "SBR_horizon_mismatch_high_sigma": {
+          "true_revisit_rate": 0.25,
+          "realized_misjudgment_risk": 3.5
+        },
+        "SBR_horizon_mismatch_weak_corr": {
+          "true_revisit_rate": 0.5,
+          "realized_misjudgment_risk": 2.0
+        }
+      },
+      "dev2_loc_error_boundary": {
+        "B3": {
+          "true_revisit_rate": 0.0,
+          "realized_misjudgment_risk": 5.0
+        },
+        "B4": {
+          "true_revisit_rate": 0.0,
+          "realized_misjudgment_risk": 4.5
+        },
+        "SBR_1step_nominal": {
+          "true_revisit_rate": 0.0,
+          "realized_misjudgment_risk": 4.0
+        },
+        "SBR_1step_mismatch_overconf": {
+          "true_revisit_rate": 0.0,
+          "realized_misjudgment_risk": 4.0
+        },
+        "SBR_1step_mismatch_underconf": {
+          "true_revisit_rate": 0.0,
+          "realized_misjudgment_risk": 4.0
+        },
+        "SBR_1step_mismatch_high_sigma": {
+          "true_revisit_rate": 0.0,
+          "realized_misjudgment_risk": 4.0
+        },
+        "SBR_1step_mismatch_weak_corr": {
+          "true_revisit_rate": 0.0,
+          "realized_misjudgment_risk": 4.0
+        },
+        "SBR_horizon_nominal": {
+          "true_revisit_rate": 0.0,
+          "realized_misjudgment_risk": 4.0
+        },
+        "SBR_horizon_mismatch_overconf": {
+          "true_revisit_rate": 0.0,
+          "realized_misjudgment_risk": 4.0
+        },
+        "SBR_horizon_mismatch_underconf": {
+          "true_revisit_rate": 0.0,
+          "realized_misjudgment_risk": 4.0
+        },
+        "SBR_horizon_mismatch_high_sigma": {
+          "true_revisit_rate": 0.0,
+          "realized_misjudgment_risk": 4.0
+        },
+        "SBR_horizon_mismatch_weak_corr": {
+          "true_revisit_rate": 0.0,
+          "realized_misjudgment_risk": 4.0
+        }
+      },
+      "dev3_equal_dist_obs_quality": {
+        "B3": {
+          "true_revisit_rate": 0.5,
+          "realized_misjudgment_risk": 2.0
+        },
+        "B4": {
+          "true_revisit_rate": 0.5,
+          "realized_misjudgment_risk": 2.0
+        },
+        "SBR_1step_nominal": {
+          "true_revisit_rate": 0.5,
+          "realized_misjudgment_risk": 2.0
+        },
+        "SBR_1step_mismatch_overconf": {
+          "true_revisit_rate": 0.5,
+          "realized_misjudgment_risk": 2.0
+        },
+        "SBR_1step_mismatch_underconf": {
+          "true_revisit_rate": 0.5,
+          "realized_misjudgment_risk": 2.0
+        },
+        "SBR_1step_mismatch_high_sigma": {
+          "true_revisit_rate": 0.5,
+          "realized_misjudgment_risk": 2.0
+        },
+        "SBR_1step_mismatch_weak_corr": {
+          "true_revisit_rate": 0.5,
+          "realized_misjudgment_risk": 2.0
+        },
+        "SBR_horizon_nominal": {
+          "true_revisit_rate": 0.5,
+          "realized_misjudgment_risk": 2.0
+        },
+        "SBR_horizon_mismatch_overconf": {
+          "true_revisit_rate": 0.5,
+          "realized_misjudgment_risk": 2.0
+        },
+        "SBR_horizon_mismatch_underconf": {
+          "true_revisit_rate": 0.5,
+          "realized_misjudgment_risk": 2.0
+        },
+        "SBR_horizon_mismatch_high_sigma": {
+          "true_revisit_rate": 0.5,
+          "realized_misjudgment_risk": 2.0
+        },
+        "SBR_horizon_mismatch_weak_corr": {
+          "true_revisit_rate": 0.5,
+          "realized_misjudgment_risk": 2.0
+        }
+      },
+      "dev4_opportunity_cost": {
+        "B3": {
+          "true_revisit_rate": 0.6667,
+          "realized_misjudgment_risk": 2.0
+        },
+        "B4": {
+          "true_revisit_rate": 0.5,
+          "realized_misjudgment_risk": 3.0
+        },
+        "SBR_1step_nominal": {
+          "true_revisit_rate": 0.16665,
+          "realized_misjudgment_risk": 5.0
+        },
+        "SBR_1step_mismatch_overconf": {
+          "true_revisit_rate": 0.16665,
+          "realized_misjudgment_risk": 5.0
+        },
+        "SBR_1step_mismatch_underconf": {
+          "true_revisit_rate": 0.33335,
+          "realized_misjudgment_risk": 4.0
+        },
+        "SBR_1step_mismatch_high_sigma": {
+          "true_revisit_rate": 0.16665,
+          "realized_misjudgment_risk": 5.0
+        },
+        "SBR_1step_mismatch_weak_corr": {
+          "true_revisit_rate": 0.16665,
+          "realized_misjudgment_risk": 5.0
+        },
+        "SBR_horizon_nominal": {
+          "true_revisit_rate": 0.3333,
+          "realized_misjudgment_risk": 4.0
+        },
+        "SBR_horizon_mismatch_overconf": {
+          "true_revisit_rate": 0.3333,
+          "realized_misjudgment_risk": 4.0
+        },
+        "SBR_horizon_mismatch_underconf": {
+          "true_revisit_rate": 0.6667,
+          "realized_misjudgment_risk": 2.0
+        },
+        "SBR_horizon_mismatch_high_sigma": {
+          "true_revisit_rate": 0.3333,
+          "realized_misjudgment_risk": 4.0
+        },
+        "SBR_horizon_mismatch_weak_corr": {
+          "true_revisit_rate": 0.5,
+          "realized_misjudgment_risk": 3.0
+        }
+      }
+    }
+  ]
+}

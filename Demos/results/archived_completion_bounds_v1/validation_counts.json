@@ -1,0 +1,22 @@
+{
+  "alignment_sha256": "5d674907208ea19948a5e92dcf3fe644612e357705bfdab3d79be8f523728faf",
+  "code_sha256": "e3c955284418b18a7292434519f059516dff25814290c5492f0d903dc286a67b",
+  "verified_archive_file_count": 2017,
+  "scheduler_blob": "a05c76879986c45a0dd2ec9a620ab048a629cb71",
+  "fixtures": [
+    "shared_deadline",
+    "release_and_stationary_tick",
+    "release_allows_preposition",
+    "multiple_views_and_duplicate_truth",
+    "tolerance_boundary",
+    "dwell_requires_separate_tick",
+    "candidate_first_legal_dispatch"
+  ],
+  "archived_exhaustive": 24,
+  "anomalies": [],
+  "statuses": {
+    "joint_exact": 267,
+    "enumeration_limit": 69
+  },
+  "presentation_code_sha256": "b09c62c32037ee33f159d7797dedf6c288a45db45c8da2e05352d09946c07295"
+}

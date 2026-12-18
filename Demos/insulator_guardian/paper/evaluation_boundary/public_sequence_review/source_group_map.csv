@@ -1,0 +1,5 @@
+frozen_role,source_group_id,original_video_id,publisher,landing_url,license,site_and_equipment,clip_id,start_pts_s,end_pts_s,relationship,admission
+development,AER-VIMEO-177898996,Vimeo:177898996,Aerovue,https://commons.wikimedia.org/w/index.php?title=File:Inspection_pyl%C3%B4ne.webm&oldid=1202870394,CC BY 3.0,site_unverified_aerial_tower_inspection,AER-S1,60,70,same_record_as_AER-S2_all_versions_grouped,development_only
+development,AER-VIMEO-177898996,Vimeo:177898996,Aerovue,https://commons.wikimedia.org/w/index.php?title=File:Inspection_pyl%C3%B4ne.webm&oldid=1202870394,CC BY 3.0,site_unverified_aerial_tower_inspection,AER-S2,125,134,same_record_as_AER-S1_all_versions_grouped,development_only
+process_validation,REN-PT-20180702-42703955044,Flickr:42703955044,Fernando Moital,https://commons.wikimedia.org/w/index.php?title=File:REN_overhead_power_line_maintenance_PT_2018_E.webm&oldid=929109442,CC BY 2.0,Alcoutim_e_Pereiro_Portugal_REN_overhead_line_asset_id_unknown,REN-S1,0.5,7.5,distinct_origin_and_site_evidence_no_identified_shared_footage,workflow_only
+holdout_reserved,,,,,,,,,,,none_assigned_no_formal_evaluation

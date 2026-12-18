@@ -1,0 +1,78 @@
+# VisionELE Freeze Environment Record
+freeze_id: research_freeze_20261204_203416
+recorded_at: 2026-12-04T20:34:16.334631+08:00
+status: FROZEN_NO_GO
+
+## Operating System & Hardware (Readable Facts Only)
+OS: Windows-11-10.0.26300-SP0
+System: Windows 11 (10.0.26300)
+Machine / Arch: AMD64 / 64bit
+Processor: Intel64 Family 6 Model 183 Stepping 1, GenuineIntel
+Logical CPU Count: 32
+PyTorch: 2.9.1+cu126
+CUDA Available: True
+GPU[0]: NVIDIA GeForce RTX 4090 Laptop GPU (15.99 GiB VRAM, CUDA 12.6)
+Inference Device: cuda:0
+
+## Python Runtime
+Executable: E:\创新创业\.venv\python.exe
+Version: 3.12.16 | packaged by Anaconda, Inc. | (main, Oct 26 2026, 20:13:05) [MSC v.1942 64 bit (AMD64)]
+
+## Reproduction Environment Notes
+- Project root: E:\创新创业
+- Code directory: E:\创新创业\Demos\insulator_guardian
+- Virtual environment: E:\创新创业\.venv\python.exe
+- Default tests and Stage 5/Stage 6 read-only audit/recomputation run on CPU without network access.
+- GPU (CUDA) is only needed for YOLO inference / training, which is prohibited by default under FROZEN_NO_GO.
+
+## pip freeze
+anyio==4.16.0
+certifi==2026.11.20
+charset-normalizer==3.5.3
+colorama==0.4.6
+contourpy==1.4.0
+coverage==7.18.0
+cycler==0.12.1
+filelock==4.2.4
+fonttools==4.69.1
+fsspec==2026.9.0
+h11==0.16.0
+httpcore==1.0.9
+httpx==0.29.0
+idna==3.20
+iniconfig==2.3.1
+Jinja2==3.1.6
+kiwisolver==1.5.1
+MarkupSafe==3.0.3
+matplotlib==3.11.2
+mpmath==1.3.0
+networkx==3.7
+numpy==2.5.4
+nvidia-ml-py==13.615.71
+opencv-python==5.0.0.93
+packaging==26.3
+pandas==3.1.0
+pillow==13.0.0
+pluggy==1.7.0
+polars==1.30.0
+psutil==7.2.2
+Pygments==2.21.0
+pyparsing==3.3.3
+pytest==9.2.0
+pytest-cov==7.1.0
+python-dateutil==4.0.0
+PyYAML==6.0.3
+requests==2.34.2
+scipy==1.18.1
+seaborn==0.13.2
+setuptools==84.2.1
+sympy==1.14.0
+torch==2.9.1+cu126
+torchvision==0.24.1+cu126
+typing_extensions==4.16.0
+tzdata==2026.6
+ultralytics==8.4.192
+ultralytics-platform==0.1.125
+ultralytics-thop==2.2.5
+urllib3==2.8.0
+wheel==0.48.0

@@ -1,0 +1,10 @@
+{
+  "verified_at": "2026-12-04T21:27:40.335006+08:00",
+  "status": "SBR_CLOSURE_VERIFIED",
+  "files_expected": 15,
+  "files_verified": 15,
+  "mismatches": [],
+  "tag_matches_head": true,
+  "default_config_preserved": true,
+  "frozen_archives_untouched": true
+}
